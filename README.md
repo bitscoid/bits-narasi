@@ -19,7 +19,7 @@ output/<format>/<category>/<title>/ep01/tts/part-01.txt        # manual path chu
 Requirements: Python 3.10+ and an agent that reads `SKILL.md` (OpenCode, Claude Code, or any runtime that supports the `SKILL.md` skill format).
 
 ```sh
-git clone https://github.com/<owner>/bits-narasi.git ~/.skills/bits-narasi
+git clone https://github.com/bitscoid/bits-narasi.git ~/.skills/bits-narasi
 ```
 
 Point your agent's skills directory at the clone, or copy the folder into wherever it loads skills from. Nothing else to install for the manual AI Studio path.
