@@ -6,7 +6,7 @@ The table below is format-agnostic. If the chosen format is `stickman`, `whitebo
 
 ## Categories
 
-The `slug` column is the exact folder name used in `output/<format-slug>/<category-slug>/<title-slug>/...`. Never invent another spelling.
+The `slug` column is the exact folder name used in `<format-slug>/<category-slug>/<title-slug>/...` under the user's current working directory. Never invent another spelling.
 
 | Category | slug | Typical length feel | Typical flow | Ending | Visual |
 |---|---|---|---|---|---|

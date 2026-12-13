@@ -5,6 +5,19 @@ __pycache__/
 venv/
 .env
 
-# generated narration output, never committed
-output/
+# generated narration output, never committed. At the user's cwd this layout is
+# <format-slug>/<category-slug>/<title-slug>/, so ignore the 12 format roots to
+# keep this repo clean if a generation accidentally runs inside it.
+/asmr/
+/audiobook/
+/caption/
+/comic/
+/documentary/
+/explainer/
+/monologue/
+/picture-book/
+/stickman/
+/trailer/
+/visual-novel/
+/whiteboard/
 *.wav

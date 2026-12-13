@@ -152,21 +152,21 @@ When you sleep, it still sorts everything you saw today... <short pause> and fil
 Always write `narrator-script.txt` first. Then the `tts/` content depends on the delivery path (`references/tts.md`): API by default, manual only when the API cannot run.
 
 ```
-./output/<format-slug>/<category-slug>/<title-slug>/ep01/narrator-script.txt
+./<format-slug>/<category-slug>/<title-slug>/ep01/narrator-script.txt
 ```
 
 Manual delivery adds paste-ready chunks:
 
 ```
-./output/<format-slug>/<category-slug>/<title-slug>/ep01/tts/part-01.txt
-./output/<format-slug>/<category-slug>/<title-slug>/ep01/tts/part-02.txt
+./<format-slug>/<category-slug>/<title-slug>/ep01/tts/part-01.txt
+./<format-slug>/<category-slug>/<title-slug>/ep01/tts/part-02.txt
 ...
 ```
 
 API delivery adds nothing but the WAV the helper writes (do not pre-create it):
 
 ```
-./output/<format-slug>/<category-slug>/<title-slug>/ep01/tts/ep01.wav
+./<format-slug>/<category-slug>/<title-slug>/ep01/tts/ep01.wav
 ```
 
 Rules:
@@ -183,11 +183,11 @@ Use the directory the user is actually working in. Never write inside the skill'
 
 For a series, write only the current episode's folder now. Do not pre-create `ep02` and later until you actually write them.
 
-Then validate the archive and fix until it passes, and validate every chunk too. Run the commands from the skill folder, wherever that clone lives on this machine; do not hardcode its path:
+Then validate the archive and fix until it passes, and validate every chunk too. Call the scripts by their full path in the skill clone, and keep the user's working directory as cwd so relative episode paths resolve there:
 
 ```
-python scripts/check_script.py <episode>/narrator-script.txt --format <format-slug> --mode <short|long>
-python scripts/check_script.py <episode>/tts/part-01.txt --chunk --format <format-slug>
+python <skill>/scripts/check_script.py <episode>/narrator-script.txt --format <format-slug> --mode <short|long>
+python <skill>/scripts/check_script.py <episode>/tts/part-01.txt --chunk --format <format-slug>
 ```
 
 Add `--wps <value>` if you calibrated the voice. The first command fails if the episode runs past the mode ceiling, which is the only hard length rule. `--chunk` skips the word count (a chunk is a slice) but enforces the format's character bounds and still catches digits, labels, and unknown or glued tags.
@@ -196,7 +196,7 @@ If you cannot run code, count words yourself. Narration is always Indonesian; th
 
 Warnings are not optional. `scene N: X words` means split that scene; `sentence of X words` means shorten it. Chunk WARN about char range means rebalance the split; a FAIL means fix before replying. Never hand over a script that fails the checker.
 
-In the reply, not inside the files: word count, computed seconds, the mode and its ceiling, the voice and style string, the delivery path used (API, or manual plus the reason), the chunk table for manual (part number, char count, rough seconds), one or two direction lines (tone, pace, which part to slow down), and the next step. Manual: paste `tts/part-01.txt` through the rest. API: run `python scripts/tts_generate.py <episode-dir> --format <slug> --mode <mode> --voice <Voice> --style "<style>"` from the skill folder, then read the real duration it prints. Either way, attach the script and audio to the motion skill. Offer the next episode or a new topic.
+In the reply, not inside the files: word count, computed seconds, the mode and its ceiling, the voice and style string, the delivery path used (API, or manual plus the reason), the chunk table for manual (part number, char count, rough seconds), one or two direction lines (tone, pace, which part to slow down), and the next step. Manual: paste `tts/part-01.txt` through the rest. API: run `python <skill>/scripts/tts_generate.py <episode-dir> --format <slug> --mode <mode> --voice <Voice> --style "<style>"` from the user's working directory (`<episode-dir>` is relative to it, and the WAV lands in `<episode-dir>/tts/`), then read the real duration it prints. Either way, attach the script and audio to the motion skill. Offer the next episode or a new topic.
 
 ## Gemini 3.8 Flash TTS: manual and API
 

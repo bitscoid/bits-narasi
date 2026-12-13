@@ -7,9 +7,9 @@ You give a topic. The agent resolves the mode, format, category, and voice on it
 ## What you get
 
 ```
-output/<format>/<category>/<title>/ep01/narrator-script.txt   # the whole episode, verbatim transcript
-output/<format>/<category>/<title>/ep01/tts/ep01.wav           # API path
-output/<format>/<category>/<title>/ep01/tts/part-01.txt        # manual path chunks
+<format-slug>/<category-slug>/<title-slug>/ep01/narrator-script.txt   # the whole episode, verbatim transcript
+<format-slug>/<category-slug>/<title-slug>/ep01/tts/ep01.wav           # API path
+<format-slug>/<category-slug>/<title-slug>/ep01/tts/part-01.txt        # manual path chunks
 ```
 
 `narrator-script.txt` is the archive and the input to any downstream motion or video skill. The `tts/` folder depends on the delivery path.
