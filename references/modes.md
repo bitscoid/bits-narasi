@@ -4,6 +4,16 @@ A **mode** sets the maximum length of one episode file. It does not set how long
 
 Never ask the user "how many seconds?" and never ask "how many episodes?". Resolve the mode, write the script, count the words, and the episode count falls out of it.
 
+## Why an "episode" exists at all
+
+An episode is not a creative unit the user has to think about. It is one output folder holding one `narrator-script.txt`, and it exists for three concrete reasons:
+
+1. **The model has hard input limits.** One request accepts about 8,192 input tokens, roughly 5,688 Indonesian words. Past that the API returns `429`, so a one-hour script cannot be a single request no matter what.
+2. **Silent truncation is real.** A long request can come back with HTTP 200 and a cut tail. Smaller files mean a bad generation costs one short file, not the whole story.
+3. **Regeneration is cheap.** Fixing one sentence in a 2400 s file means regenerating 2400 s. Fixing it in a 60 s file costs almost nothing.
+
+So an episode is a repair boundary, not an artistic one. The user is not asked to pick it; the word count decides it. A 10-minute story is one `long` episode. A 90-minute story is three. A 10-minute story in `short` mode is ten 60 s episodes, because the ceiling is 60 s, not because anyone wanted ten parts.
+
 ## Picking the mode
 
 | Signal in the request | Mode |

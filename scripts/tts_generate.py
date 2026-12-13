@@ -14,8 +14,7 @@ input token budget. Measures the produced WAV with ffprobe, reports real seconds
 next to the estimate, and exits 1 when the spoken rate says the tail was cut
 silently.
 
-Requires: pip install google-genai, and GEMINI_API_KEY in the environment.
-Without a key it prints setup steps and exits; it does not fall back silently.
+Self-bootstraps the skill-local SDK and installs ffmpeg/ffprobe through an available system package manager when needed. It reads GEMINI_API_KEY from the environment or supported .env files, and asks on an interactive terminal when none is found. Non-interactive runs fail clearly instead of blocking.
 
 Usage:
   python tts_generate.py <episode-dir> --format stickman --mode long \

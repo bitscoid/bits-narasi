@@ -58,34 +58,70 @@ format explainer: cara kerja otak
 
 The agent runs four stages: resolve, ten ideas, episode split, script. You reply `go` at the split and it writes and validates the file.
 
+## Why episodes
+
+An **episode** is one output folder with one `narrator-script.txt`. It is a repair boundary, not a creative unit:
+
+- one request accepts about 8,192 input tokens, roughly 5,688 Indonesian words, so a one-hour script cannot be a single request;
+- a long request can come back truncated with HTTP 200, so a bad generation should cost one short file, not the whole story;
+- fixing one sentence in a 2400 s file means regenerating 2400 s.
+
+The agent never asks how many episodes. It counts the words and the count falls out: a 10-minute story is one `long` episode, a 90-minute story is three, and a 10-minute story in `short` mode is ten 60 s episodes because the ceiling is 60 s.
+
 ## Scripts
 
-All five scripts are stdlib-only Python. They run from any working directory because they locate the skill with `Path(__file__)`, and the clone works from any install path. `check_script.py` is the single source of truth for format parameters, so the docs never drift.
+| Script | What it does |
+|---|---|
+| `check_script.py` | validates a script or chunk; single source of truth for formats, categories, voices, tags, modes |
+| `tts_generate.py` | one WAV per episode through the Gemini API, with model fallback and real-duration check |
+| `setup.py` | readiness report, key store, installs the SDK and ffmpeg when missing |
+| `runtime.py` | shared bootstrap: venv, key discovery, ffprobe install. Imported, not run |
+| `selftest.py` | asserts the tables, docs, and portability rules stay in sync |
+
+All five are stdlib-only Python. They run from any working directory because they locate the skill with `Path(__file__)`, and the clone works from any install path.
+
+### `check_script.py`
 
 ```sh
+python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --voice Kore --mode short
+python scripts/check_script.py ep01/tts/part-01.txt --chunk --format stickman
 python scripts/check_script.py --show-formats          # pace, caps, chunk bounds per format
 python scripts/check_script.py --list-categories       # the 22 category slugs and labels
 python scripts/check_script.py --list-tags             # the 41 allowed English vocal tags
 python scripts/check_script.py --title-slug the-well-that-dried
-python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --voice Kore --mode short
-python scripts/check_script.py ep01/tts/part-01.txt --chunk --format stickman
 ```
+
+Options: `--format`, `--mode`, `--category`, `--voice`, `--wps` (calibrated pace), `--chunk`, `--title-slug`, `--list-tags`, `--list-categories`, `--show-formats`.
 
 Exit code 0 means pass, 1 means errors. Warnings (over-long scene or sentence) print but do not fail; fix them anyway.
 
-Validate the validator itself after changing the tables:
-
-```sh
-python scripts/selftest.py
-```
-
-`tts_generate.py` writes one WAV per episode through the Gemini API:
+### `tts_generate.py`
 
 ```sh
 python scripts/tts_generate.py ep01 --format stickman --mode short --voice Charon --style "slow, low, tense narrator"
 ```
 
-It tries `gemini-3.8-flash-tts`, falls back to `gemini-3.8-flash-lite-tts` on `429`, and stops with a clear message when both are out. It refuses to spend a request on a script that already exceeds the mode ceiling or the 8,192-token input budget, and exits 1 with `SUSPECT: audio looks truncated` when the produced file speaks faster than the script implies, which is how a silent model truncation shows up.
+It tries `gemini-3.8-flash-tts`, falls back to `gemini-3.8-flash-lite-tts` on `429`, and stops with a clear message when both are out. It refuses to spend a request on a script that already exceeds the mode ceiling or the 8,192-token input budget, and exits 1 with `SUSPECT: audio looks truncated` when the produced file speaks faster than the script implies.
+
+Options: `--model` (force one), `--style`, `--wps`, `--out` (custom WAV path), `--save-key`, `--no-ask`, `--no-install`.
+
+### `setup.py`
+
+```sh
+python scripts/setup.py            # check and fix what it can
+python scripts/setup.py --key AQ.. # persist the key, mode 600
+python scripts/setup.py --ask      # prompt for the key if missing
+python scripts/setup.py --check    # report only, change nothing
+python scripts/setup.py --no-install
+```
+
+### `selftest.py`
+
+```sh
+python scripts/selftest.py         # ok: 12 formats, 22 categories, 2 modes, 41 tags
+```
+
+Run it after changing any table; CI runs the same.
 
 ## Modes, formats, categories
 
