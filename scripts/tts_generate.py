@@ -118,7 +118,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("episode", type=Path, help="directory holding narrator-script.txt")
+    ap.add_argument(
+        "episode",
+        type=Path,
+        help="episode folder holding narrator-script.txt; any name works, the "
+        "WAV is named after it",
+    )
     ap.add_argument("--format", default=cs.DEFAULT_FORMAT, choices=sorted(cs.FORMATS))
     ap.add_argument("--mode", default=cs.DEFAULT_MODE, choices=sorted(cs.MODES))
     ap.add_argument(

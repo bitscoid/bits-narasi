@@ -6,7 +6,7 @@ The skill is portable: no absolute paths anywhere. `runtime.py` locates itself w
 
 ## Ground rules
 
-- `scripts/check_script.py` is the single source of truth. `FORMATS`, `CATEGORIES`, `MODES`, `VOICES`, and `VOCAL_TAGS` live there; the docs mirror them and defer with `--show-formats` / `--list-categories` / `--list-tags`. Never copy the numbers into prose where they can drift. `selftest.py` asserts that `CATEGORIES` matches the `categories.md` table, `VOICES` matches the `tts.md` list, and every voice named in `SKILL.md` exists in `VOICES`.
+- `scripts/check_script.py` is the single source of truth. `FORMATS`, `CATEGORIES`, `MODES`, `VOICES`, and `VOCAL_TAGS` live there; the docs mirror them and defer with `--show-formats` / `--show-modes` / `--list-categories` / `--list-tags`. Never copy the numbers into prose where they can drift. `selftest.py` asserts that `CATEGORIES` matches the `categories.md` table, `VOICES` matches the `tts.md` list, and every voice named in `SKILL.md` exists in `VOICES`.
 - Stdlib only. No new dependency for what Python already does.
 - Scripts must stay runnable on Python 3.10+ from any working directory, and must not hardcode absolute paths. CI runs them from the repo root; users run them from wherever they installed the clone.
 

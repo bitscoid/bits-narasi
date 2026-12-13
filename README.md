@@ -86,12 +86,13 @@ All five are stdlib-only Python. They run from any working directory because the
 python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --voice Kore --mode short
 python scripts/check_script.py ep01/tts/part-01.txt --chunk --format stickman
 python scripts/check_script.py --show-formats          # pace, caps, chunk bounds per format
+python scripts/check_script.py --show-modes            # ceilings, input budget, what an episode is
 python scripts/check_script.py --list-categories       # the 22 category slugs and labels
 python scripts/check_script.py --list-tags             # the 41 allowed English vocal tags
 python scripts/check_script.py --title-slug the-well-that-dried
 ```
 
-Options: `--format`, `--mode`, `--category`, `--voice`, `--wps` (calibrated pace), `--chunk`, `--title-slug`, `--list-tags`, `--list-categories`, `--show-formats`.
+Options: `--format`, `--mode`, `--category`, `--voice`, `--wps` (calibrated pace), `--chunk`, `--title-slug`, `--list-tags`, `--list-categories`, `--show-modes`, `--show-formats`.
 
 Exit code 0 means pass, 1 means errors. Warnings (over-long scene or sentence) print but do not fail; fix them anyway.
 

@@ -30,6 +30,8 @@ If neither is stated, default it: `long` for prose or "complete" requests, `shor
 | `short` | 60 s | 30-55 s | as many as needed | one beat, one twist, no slow build |
 | `long` | 2400 s (40 min) | 600-1800 s | as many as needed | room for several scene arcs; manual path needs ~8-40 chunks |
 
+Print the live values with `python scripts/check_script.py --show-modes`, which also restates the input budget and what an episode is.
+
 `2400 s` is measured, not guessed. A 2471 s narration came back complete in one request, and no request timed out up to 174 s of generation time. Two hard limits sit above it and both are enforced by the checker:
 
 - **Input tokens: 8,192.** At about 1.44 tokens per Indonesian word that is `5,688` words. 2400 s at 2.4 wps would be 5760 words and overflow, so the token budget, not the clock, is often the real cap. The checker fails any script over `5,688` words (`INPUT_WORD_LIMIT` in `check_script.py`).

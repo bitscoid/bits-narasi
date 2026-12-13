@@ -18,7 +18,10 @@ Usage:
   python check_script.py <episode.txt> --format stickman --mode short [--wps 2.4]
   python check_script.py <chunk.txt> --chunk --format stickman
   python check_script.py --list-tags
+  python check_script.py --list-categories
+  python check_script.py --show-modes
   python check_script.py --show-formats
+  python check_script.py --title-slug the-well-that-dried
 Exit: 0 pass, 1 errors present.
 """
 
@@ -370,6 +373,22 @@ def show_formats() -> None:
         )
 
 
+def show_modes() -> None:
+    print(f"{'mode':<8}{'ceiling s':>10}  description")
+    notes = {
+        "short": "one beat, reels/TikTok; many episodes for a long story",
+        "long": "several scene arcs per file; one file covers a 10-minute story",
+    }
+    for name, seconds in MODES.items():
+        print(f"{name:<8}{seconds:>10}  {notes.get(name, '')}")
+    print()
+    print(
+        f"input budget: {INPUT_WORD_LIMIT} words, about {INPUT_TOKEN_LIMIT} tokens"
+        f" (binds before the clock on dense formats)"
+    )
+    print("an episode is one output folder; the word count decides how many")
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")
@@ -419,6 +438,11 @@ def main() -> int:
         "--list-tags", action="store_true", help="print the allowed vocal tags"
     )
     parser.add_argument(
+        "--show-modes",
+        action="store_true",
+        help="print the mode ceilings, the input budget, and what an episode is",
+    )
+    parser.add_argument(
         "--list-categories",
         action="store_true",
         help="print the allowed category slugs",
@@ -438,6 +462,9 @@ def main() -> int:
     if args.show_formats:
         show_formats()
         return 0
+    if args.show_modes:
+        show_modes()
+        return 0
     if args.title_slug:
         problems = slug_errors(args.title_slug)
         for p in problems:
@@ -448,8 +475,8 @@ def main() -> int:
 
     if args.file is None:
         parser.error(
-            "script file is required unless --list-tags, --list-categories "
-            "or --show-formats"
+            "script file is required unless --list-tags, --list-categories, "
+            "--show-modes or --show-formats"
         )
 
     if not args.file.is_file():
