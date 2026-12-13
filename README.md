@@ -58,6 +58,55 @@ format explainer: cara kerja otak
 
 The agent runs four stages: resolve, ten ideas, episode split, script. You reply `go` at the split and it writes and validates the file.
 
+## Example prompts
+
+The only required input is a topic. Everything else is optional, and the agent picks whatever you leave out. Add a field only when you care about it.
+
+| You want | Prompt |
+|---|---|
+| Just let it decide | `buatkan narasi tentang cerita para nabi` |
+| Pick the shape | `cara kerja otak, format explainer` |
+| Pick the content | `legenda gunung tangkuban perahu, kategori folklore` |
+| Short vertical | `zombie di kos, 60 detik, plot twist` |
+| Long form | `sejarah kerajaan majapahit lengkap, mode long` |
+| Series | `kisah nabi musa, series, part 1` |
+| Fixed voice | `horror rumah kosong, voice Charon, style "slow, low, tense"` |
+| Your own idea | `pakai ide nomor 4, tapi endingnya jangan sedih` |
+| Revise | `scene 3 terlalu panjang, potong jadi dua` |
+| Next part | `lanjut part 2` |
+
+Fields the agent accepts in a prompt: topic, `kategori <slug>`, `format <slug>`, `mode short|long`, `voice <Name>`, `style "..."`, `series`/`part N`, `plot twist`, `<N> detik`. Anything it does not recognise is treated as story direction, not as a setting.
+
+### What a full turn looks like
+
+```
+You:   buatkan narasi zombie di kos, 60 detik, plot twist
+
+Agent: mode short · format stickman · category horror · voice Charon
+       style "slow, low, tense narrator, gravelly, dread"
+
+       | No | Title                     | Hook |
+       |----|---------------------------|------|
+       | 1  | Kamar Nomor Tujuh         | ...  |
+       ... (10 ideas)
+
+       Reply with the number, type `more`, or write your own idea.
+
+You:   4
+
+Agent: story ~60 s, 126 words at 2.1 wps, one episode, folder ep01
+       title kamar-nomor-tujuh, one beat, ending twist
+
+       Type `go` or say what to change.
+
+You:   go
+
+Agent: writes stickman/horror/kamar-nomor-tujuh/ep01/narrator-script.txt,
+       validates it, then offers the audio step.
+```
+
+Nothing is written to disk until you approve the split. Each turn ends with one clear next action, and the agent never asks how many seconds or which voice.
+
 ## Why episodes
 
 An **episode** is one output folder with one `narrator-script.txt`. It is a repair boundary, not a creative unit:
