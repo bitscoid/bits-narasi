@@ -109,6 +109,43 @@ INPUT_WORD_LIMIT = int(INPUT_TOKEN_LIMIT / TOKENS_PER_WORD)
 # stopped early and the words after the cut were never spoken.
 AUDIO_TOKENS_PER_SECOND = 25
 
+# Prebuilt voice names the model documents. Anything else is rejected by the
+# server or silently falls back, so the helper checks this before spending a
+# daily request. Mirrors references/tts.md; selftest asserts they agree.
+VOICES = {
+    "Zephyr",
+    "Puck",
+    "Charon",
+    "Kore",
+    "Fenrir",
+    "Leda",
+    "Orus",
+    "Aoede",
+    "Callirrhoe",
+    "Autonoe",
+    "Enceladus",
+    "Iapetus",
+    "Umbriel",
+    "Algieba",
+    "Despina",
+    "Erinome",
+    "Algenib",
+    "Rasalgethi",
+    "Laomedeia",
+    "Achernar",
+    "Alnilam",
+    "Schedar",
+    "Gacrux",
+    "Pulcherrima",
+    "Achird",
+    "Zubenelgenubi",
+    "Vindemiatrix",
+    "Sadachbia",
+    "Sadaltager",
+    "Sulafat",
+}
+DEFAULT_VOICE = "Charon"
+
 # Inline vocal tags Gemini 3.8 Flash TTS renders (English only), per its docs.
 VOCAL_TAGS = {
     "argh",
@@ -156,7 +193,7 @@ VOCAL_TAGS = {
 TAG = re.compile(r"<([^<>]*)>")
 
 LABELS = re.compile(
-    r"[\[\]{}()|#*_]"
+    r"[\[\]{}()|#*_\\]"
     r"|^\s*(?:s\d+\b|(?:scene|adegan|babak|episode)\s*\d|(?:narator|judul|sfx)\s*:)",
     re.MULTILINE,
 )
@@ -272,6 +309,28 @@ def truncation_error(
     return None
 
 
+TITLE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def slug_errors(title: str) -> list[str]:
+    """Validate the folder name the docs promise for a title.
+
+    The rule in SKILL.md is lowercase ASCII, spaces to `-`, punctuation
+    dropped, max 6 words. A wrong slug creates a path the docs never describe,
+    so it is checked rather than trusted.
+    """
+    errors: list[str] = []
+    if not TITLE_SLUG.match(title):
+        errors.append(
+            f"title slug {title!r} is not lowercase ascii words joined by single "
+            f"hyphens"
+        )
+    words = title.split("-")
+    if len(words) > 6:
+        errors.append(f"title slug {title!r} has {len(words)} words, max 6")
+    return errors
+
+
 def check_chunk(script: str, fmt: Format) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -343,6 +402,15 @@ def main() -> int:
         help="category slug, checked against the folder-name set; see --list-categories",
     )
     parser.add_argument(
+        "--voice",
+        choices=sorted(VOICES),
+        help=f"prebuilt voice (default {DEFAULT_VOICE})",
+    )
+    parser.add_argument(
+        "--title-slug",
+        help="validate the folder name for a title, e.g. the-well-that-dried",
+    )
+    parser.add_argument(
         "--wps",
         type=float,
         help="override words per second for this voice, from calibration",
@@ -370,6 +438,13 @@ def main() -> int:
     if args.show_formats:
         show_formats()
         return 0
+    if args.title_slug:
+        problems = slug_errors(args.title_slug)
+        for p in problems:
+            print(f"FAIL: {p}")
+        if not problems:
+            print(f"OK: {args.title_slug}")
+        return 1 if problems else 0
 
     if args.file is None:
         parser.error(

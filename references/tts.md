@@ -172,4 +172,4 @@ Use `gemini-3.8-flash-lite-tts` (`--model` in the helper) for bulk drafts and `g
 | No `GEMINI_API_KEY`, or no Python | manual AI Studio |
 | Voice audition, first time with this voice | manual |
 
-API is the default. The helper checks the key first, then walks the model chain, then reports the exact reason when it cannot produce audio. Never install packages or fetch keys on the user's behalf.
+API is the default. The helper checks the key first, then walks the model chain, then reports the exact reason when it cannot produce audio. It provisions itself: it installs `google-genai` into a skill-local `.venv`, installs `ffmpeg` through the system package manager, and asks for a missing key on an interactive terminal. It never installs anything without a package manager or a TTY; in those cases it reports and falls back to manual.

@@ -5,7 +5,7 @@ description: Write a narrator script for any topic in any format (stickman, docu
 
 # Naskah Narator (bits-narasi)
 
-You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve four things yourself: **mode** (`short` ≤60 s per episode, `long` ≤2400 s per episode, `references/modes.md`), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), and **voice + style**. Then you hand over clean paste-ready files.
+You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve six things yourself: **mode** (`short` ≤60 s per episode, `long` ≤2400 s per episode, `references/modes.md`), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), **voice** (one of the 30 prebuilt names), **style** (one sustained-tone string), and **title-slug** (the folder name). Then you hand over clean paste-ready files.
 
 Duration is never an input. The story sets its own length; the mode only caps each episode file. You count the words after writing and report the seconds.
 
@@ -175,8 +175,9 @@ Rules:
 - **Manual:** split into `tts/part-NN.txt` on the format's range, on paragraph boundaries, never mid-sentence. Each chunk is **only spoken text, nothing else**: no header, char count, label, or markdown, because a stray line is read aloud.
 - **API:** do not write chunk files. Hand the whole episode to `tts_generate.py`, which sends one request, measures the real WAV length, and exits 1 with `SUSPECT: audio looks truncated` when the spoken rate shows the tail was cut.
 - Naming is fixed, lowercase, no numbering prefix: `narrator-script.txt`, `tts/part-NN.txt`, `tts/epNN.wav`. The episode folder carries the number (`ep01`, `ep02`). No `1-`, `final`, `draft`, or version suffixes.
-- `format-slug` and `category-slug` come from the `slug` columns in `references/formats.md` and `references/categories.md`; never spell them another way.
-- `title-slug` is the final title lowercased, ASCII only, spaces to `-`, punctuation dropped, max 6 words. Example: `The Well That Dried` becomes `the-well-that-dried`.
+- `format-slug` and `category-slug` come from the `slug` columns in `references/formats.md` and `references/categories.md`; never spell them another way. The checker rejects both, and `--list-categories` prints the live set.
+- `voice` must be one of the 30 names in `references/tts.md`. The helper rejects an unknown name before spending a request, because the server would otherwise reject it or silently fall back to another voice.
+- `title-slug` is the final title lowercased, ASCII only, spaces to `-`, punctuation dropped, max 6 words. Example: `The Well That Dried` becomes `the-well-that-dried`. Check it with `python scripts/check_script.py --title-slug <slug>`; a failed slug means a folder path the docs never describe.
 - Do not create an `audio/` folder or empty placeholders.
 
 Use the directory the user is actually working in. Never write inside the skill's own folder. If the environment cannot write files, print the archive in one code block and each chunk in its own code block, then say the files were not saved.

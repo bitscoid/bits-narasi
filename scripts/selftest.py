@@ -127,6 +127,33 @@ assert doc_slugs == set(cs.CATEGORIES), {
     "code only": sorted(set(cs.CATEGORIES) - doc_slugs),
 }
 
+# Voices are the same story: documented in tts.md, enforced in the helper.
+tts_doc = (skill_root / "references" / "tts.md").read_text(encoding="utf-8")
+voices_sentence = (
+    _re.search(r"^Zephyr \(Bright\).*$", tts_doc, _re.M | _re.S).group(0).split("\n")[0]
+)
+doc_voices = set(_re.findall(r"([A-Z][A-Za-z]+) \([A-Za-z-]+\)", voices_sentence))
+assert doc_voices == cs.VOICES, {
+    "doc only": sorted(doc_voices - cs.VOICES),
+    "code only": sorted(cs.VOICES - doc_voices),
+}
+
+# Title slugs decide a folder name, so the rule is checked, not trusted.
+assert cs.slug_errors("the-well-that-dried") == []
+assert cs.slug_errors("Zombie di Kos") != []
+assert cs.slug_errors("a-b-c-d-e-f-g") != []
+assert cs.slug_errors("zombie--kos") != []
+assert cs.slug_errors("zombie_di_kos") != []
+
+# The voice tables in SKILL.md are a recommendation surface, not the whitelist,
+# but a name that does not exist there would send the user to a rejected voice.
+skill_doc = (skill_root / "SKILL.md").read_text(encoding="utf-8")
+voice_start = skill_doc.index("## Voice and style pick")
+voice_block = skill_doc[voice_start : skill_doc.index("## ", voice_start + 10)]
+named = set(_re.findall(r"\b(" + "|".join(cs.VOICES) + r")\b", voice_block))
+assert named, "no voices found in the SKILL.md tables"
+assert named <= cs.VOICES
+
 print(
     f"ok: {len(cs.FORMATS)} formats, {len(cs.CATEGORIES)} categories, "
     f"{len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"

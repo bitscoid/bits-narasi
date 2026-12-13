@@ -66,7 +66,8 @@ All five scripts are stdlib-only Python. They run from any working directory bec
 python scripts/check_script.py --show-formats          # pace, caps, chunk bounds per format
 python scripts/check_script.py --list-categories       # the 22 category slugs and labels
 python scripts/check_script.py --list-tags             # the 41 allowed English vocal tags
-python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --mode short
+python scripts/check_script.py --title-slug the-well-that-dried
+python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --voice Kore --mode short
 python scripts/check_script.py ep01/tts/part-01.txt --chunk --format stickman
 ```
 
@@ -91,6 +92,8 @@ It tries `gemini-3.8-flash-tts`, falls back to `gemini-3.8-flash-lite-tts` on `4
 - **Mode** caps one episode file: `short` 60 s, `long` 2400 s. Unlimited episodes in both. Duration is never an input; `seconds = words / wps`.
 - **Format** is the shape of the script: 12 of them, from `stickman` to `audiobook`. Each sets pace, sentence caps, and chunk bounds.
 - **Category** is the content: 22 of them, from `horror` to `explainer`, each with its own content limits.
+- **Voice** is one of 30 prebuilt names; **style** is one sustained-tone string. Both are chosen by the agent and passed as `--voice` / `--style`.
+- **title-slug** is the folder name: lowercase ASCII, 6 words max. Check it with `--title-slug`.
 
 ## TTS paths
 

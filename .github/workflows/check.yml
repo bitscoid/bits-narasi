@@ -24,3 +24,4 @@ jobs:
           python scripts/check_script.py --list-tags | wc -l
           python scripts/check_script.py --list-categories
           python scripts/check_script.py --show-formats
+          python scripts/check_script.py --title-slug the-well-that-dried

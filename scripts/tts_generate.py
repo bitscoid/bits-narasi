@@ -122,7 +122,17 @@ def main() -> int:
     ap.add_argument("episode", type=Path, help="directory holding narrator-script.txt")
     ap.add_argument("--format", default=cs.DEFAULT_FORMAT, choices=sorted(cs.FORMATS))
     ap.add_argument("--mode", default=cs.DEFAULT_MODE, choices=sorted(cs.MODES))
-    ap.add_argument("--voice", default="Charon", help="prebuilt voice name")
+    ap.add_argument(
+        "--category",
+        choices=sorted(cs.CATEGORIES),
+        help="category slug, for the record",
+    )
+    ap.add_argument(
+        "--voice",
+        default=cs.DEFAULT_VOICE,
+        choices=sorted(cs.VOICES),
+        help=f"prebuilt voice (default {cs.DEFAULT_VOICE}); see references/tts.md",
+    )
     ap.add_argument(
         "--model",
         default=None,
