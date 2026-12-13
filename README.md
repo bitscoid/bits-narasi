@@ -70,12 +70,18 @@ The only required input is a topic. Everything else is optional, and the agent p
 | Short vertical | `zombie di kos, 60 detik, plot twist` |
 | Long form | `sejarah kerajaan majapahit lengkap, mode long` |
 | Series | `kisah nabi musa, series, part 1` |
+| Whole history, all parts | `sejarah kerajaan majapahit lengkap, mode long` lalu `semua` |
 | Fixed voice | `horror rumah kosong, voice Charon, style "slow, low, tense"` |
 | Your own idea | `pakai ide nomor 4, tapi endingnya jangan sedih` |
 | Revise | `scene 3 terlalu panjang, potong jadi dua` |
 | Next part | `lanjut part 2` |
 
 Fields the agent accepts in a prompt: topic, `kategori <slug>`, `format <slug>`, `mode short|long`, `voice <Name>`, `style "..."`, `series`/`part N`, `plot twist`, `<N> detik`. Anything it does not recognise is treated as story direction, not as a setting.
+
+Two ways to reply to the 10 ideas:
+
+- **A number.** That one idea becomes one episode; the agent then proposes the split for that single story.
+- **`semua`.** The 10 ideas are treated as the episode outline and written in order, one file at a time, each validated before the next. Use this when the prompt said "lengkap" and you want the whole thing, not one slice.
 
 ### What a full turn looks like
 

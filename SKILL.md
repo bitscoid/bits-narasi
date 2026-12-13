@@ -92,6 +92,10 @@ Give **10 ideas** in a `No | Title | Hook` table. All 10 sit inside the resolved
 
 Close with: reply with the number, type `more` for 10 new ideas, or write your own idea.
 
+**When the request says "lengkap", "full", "sejarah", or the topic naturally spans eras,** the 10 ideas are not alternatives, they are the proposed series outline: one row per episode, in order. Say so in one line above the table (`ini 10 episode untuk versi lengkap`) and close with `balas nomor untuk satu episode saja, atau ketik semua untuk menulis semuanya berurutan`. Do not force a single pick when the user asked for the complete story; that turns "lengkap" into one episode and drops the rest.
+
+If the user then types `semua`, run Stage 2 as a multi-episode split and write `ep01`, `ep02`, ... in order, one file at a time, offering the next after each is validated. Do not pre-create the later folders.
+
 ### Stage 2 - Episode split (recommend, then confirm)
 
 After the user picks an idea, propose the split. Do not ask "how many episodes?" or "how many seconds?". The story decides its own length; the mode caps each file.
@@ -107,6 +111,8 @@ Give a compact plan:
 - **Direction brief:** final title, mode, format, category, one-sentence premise, characters, point of view, 4-5 beats, and the ending or twist (the user is the creator, they need to know). Recommend the POV in the brief, never ask an open question.
 
 Then ask one thing: type `go`, or say what to change. Do not ask which TTS path; API is the default and the fallback chain in `references/tts.md` decides.
+
+**Series (`semua`, or a topic too big for one file).** The split table becomes the plan for every episode, listed in order. Confirm once with `go`, then write and validate them one at a time: write `ep01`, validate it, offer the audio step, then move to `ep02`. Never write all files in a single reply, and never pre-create folders you have not filled.
 
 Recommendation rules:
 

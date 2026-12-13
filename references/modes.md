@@ -4,6 +4,8 @@ A **mode** sets the maximum length of one episode file. It does not set how long
 
 Never ask the user "how many seconds?" and never ask "how many episodes?". Resolve the mode, write the script, count the words, and the episode count falls out of it.
 
+When the prompt says "lengkap" or "full", the ten idea rows are the proposed episode list, not ten alternatives. The agent should offer `semua` so the whole history is written in order, one validated file at a time.
+
 ## Why an "episode" exists at all
 
 An episode is not a creative unit the user has to think about. It is one output folder holding one `narrator-script.txt`, and it exists for three concrete reasons:
