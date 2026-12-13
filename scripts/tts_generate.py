@@ -92,11 +92,12 @@ def seconds_estimate(text: str, wps: float) -> float:
 
 
 def probe_seconds(path: Path) -> float | None:
-    if not shutil.which("ffprobe"):
+    ffprobe = runtime.ffprobe_path()
+    if ffprobe is None:
         return None
     out = subprocess.run(
         [
-            "ffprobe",
+            ffprobe,
             "-v",
             "error",
             "-show_entries",
@@ -135,6 +136,14 @@ def main() -> int:
         help="store this GEMINI_API_KEY in ~/.config/bits-narasi/.env, then use it",
     )
     ap.add_argument(
+        "--no-ask", action="store_true", help="never prompt for the key, just fail"
+    )
+    ap.add_argument(
+        "--no-install",
+        action="store_true",
+        help="never install packages such as ffmpeg",
+    )
+    ap.add_argument(
         "--out", type=Path, help="output WAV, default <episode>/tts/epNN.wav"
     )
     args = ap.parse_args()
@@ -171,6 +180,24 @@ def main() -> int:
 
     key_source = runtime.export_key()
     if key_source is None:
+        # Interactive runs can supply the key directly and keep it for later
+        # episodes. Non-interactive runs must not block, so they fail clearly.
+        if sys.stdin.isatty() and not args.no_ask:
+            print(
+                "GEMINI_API_KEY is missing. Create one at "
+                "https://aistudio.google.com/api-keys",
+                file=sys.stderr,
+            )
+            try:
+                typed = input("GEMINI_API_KEY (Enter to skip): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                typed = ""
+            if typed:
+                saved = runtime.save_key(typed)
+                print(f"note: key saved to {saved} (mode 600)", file=sys.stderr)
+                runtime.export_key()
+                key_source = f"saved file {saved}"
+    if key_source is None:
         sys.exit(
             "FAIL: GEMINI_API_KEY not found in the environment or any .env "
             "file, so the API path cannot run.\n"
@@ -182,6 +209,17 @@ def main() -> int:
             "With no key, use the manual AI Studio path; see references/tts.md."
         )
     print(f"key: {key_source}", file=sys.stderr)
+
+    # ffprobe is optional but it is the only way to prove the audio is complete.
+    if not runtime.have_ffprobe() and not args.no_install:
+        print("setup: ffprobe missing, trying to install ffmpeg", file=sys.stderr)
+        done, detail = runtime.ensure_ffprobe()
+        print(
+            f"setup: ffprobe {detail}"
+            if done
+            else f"setup: ffprobe unavailable ({detail})",
+            file=sys.stderr,
+        )
 
     client = genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],

@@ -35,7 +35,7 @@ export GEMINI_API_KEY="..."                # this shell only
 
 The helper also reads `GEMINI_API_KEY` from `./.env`, `~/.config/bits-narasi/.env`, and `~/.env`, so a saved key needs no shell setup. Run `python scripts/setup.py` for a readiness report, or `--check` to inspect without changing anything.
 
-`ffmpeg` is optional. With it, the API helper measures the real WAV duration and checks for silent truncation.
+`ffmpeg`/`ffprobe` install themselves through the system package manager on first need; they give the real WAV duration and the silent-truncation check. Without them duration is only estimated.
 
 ## Use
 

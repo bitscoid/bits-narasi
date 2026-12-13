@@ -208,8 +208,8 @@ It sets itself up. Do not stop to ask the user to install anything, and do not p
 
 - **Missing SDK:** the helper creates `.venv` in the skill folder and installs `google-genai` there, then re-executes itself. Only if that fails does it report.
 - **Missing key:** it looks for `GEMINI_API_KEY` in the environment, then `./.env` in the working directory, `~/.config/bits-narasi/.env`, and `~/.env`. A key found in a file is used automatically.
-- **No key anywhere:** ask the user for it once, then save it with `python scripts/setup.py --key <key>` so later episodes work without repeating.
-- **ffprobe:** if missing, duration is estimated and truncation is not checked. Report it in one line with the install command; do not attempt `apt install` on the user's machine without asking.
+- **ffprobe:** installs itself through the machine's package manager (`apt-get`, `dnf`, `yum`, `pacman`, `apk`, `zypper`, `brew`) the first time it is missing. No prompt, no manual step. Only if no package manager exists does it report, and then duration is estimated and truncation is not checked.
+- **No key anywhere:** the helper asks for it on an interactive terminal, saves it to `~/.config/bits-narasi/.env` (mode 600), and continues. When the agent runs non-interactively, ask the user yourself: "Gemini API key belum ada. Buat di https://aistudio.google.com/api-keys lalu kirim, atau pakai jalur manual AI Studio." Then `python scripts/setup.py --key <key>`. Skip that ask when the user already chose the manual path.
 
 Run `python scripts/setup.py` when you need the full readiness report, or `python scripts/setup.py --check` to inspect without changing anything.
 

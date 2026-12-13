@@ -144,8 +144,96 @@ def _make_venv() -> bool:
     )
 
 
+FFPROBE_FALLBACK_PATHS = (
+    "/usr/bin/ffprobe",
+    "/usr/local/bin/ffprobe",
+    "/bin/ffprobe",
+    "/opt/homebrew/bin/ffprobe",
+    "/snap/bin/ffprobe",
+)
+
+
+def ffprobe_path() -> str | None:
+    """Absolute path to ffprobe, checking PATH first then usual install dirs.
+
+    PATH is not enough: an agent shell can have a narrow PATH while ffmpeg is
+    installed normally, and reporting it missing would trigger a pointless
+    install.
+    """
+    if found := shutil.which("ffprobe"):
+        return found
+    for candidate in FFPROBE_FALLBACK_PATHS:
+        if Path(candidate).is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 def have_ffprobe() -> bool:
-    return shutil.which("ffprobe") is not None
+    return ffprobe_path() is not None
+
+
+# Package manager -> install command. Ordered so the most common distro wins.
+# Every command is non-interactive: a half-finished apt run that waits on a
+# prompt would hang an agent turn forever.
+FFMPEG_INSTALLERS: list[tuple[str, list[str]]] = [
+    ("apt-get", ["apt-get", "install", "-y", "ffmpeg"]),
+    ("dnf", ["dnf", "install", "-y", "ffmpeg"]),
+    ("yum", ["yum", "install", "-y", "ffmpeg"]),
+    ("pacman", ["pacman", "-S", "--noconfirm", "ffmpeg"]),
+    ("apk", ["apk", "add", "--no-cache", "ffmpeg"]),
+    ("zypper", ["zypper", "-n", "install", "ffmpeg"]),
+    ("brew", ["brew", "install", "ffmpeg"]),
+]
+
+
+def ffmpeg_install_plan() -> tuple[str, list[str]] | None:
+    """Return (manager, command) for this machine, or None if none is present."""
+    for manager, cmd in FFMPEG_INSTALLERS:
+        if shutil.which(manager):
+            return manager, cmd
+    return None
+
+
+def ensure_ffprobe(timeout: int = 900) -> tuple[bool, str]:
+    """Make ffprobe available, installing ffmpeg when a package manager exists.
+
+    Returns (ok, human-readable detail). Never prompts and never blocks: `sudo
+    -n` fails immediately when a password would be required, so the caller can
+    report instead of stalling.
+    """
+    if have_ffprobe():
+        return True, "already installed"
+
+    plan = ffmpeg_install_plan()
+    if plan is None:
+        return False, (
+            "no supported package manager found (apt-get, dnf, yum, pacman, "
+            "apk, zypper, brew). Install ffmpeg manually."
+        )
+
+    manager, cmd = plan
+    if os.geteuid() != 0:
+        if not shutil.which("sudo"):
+            return False, f"needs root to run {manager}; re-run as root"
+        cmd = ["sudo", "-n", *cmd]
+
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout, env=env
+        )
+    except subprocess.TimeoutExpired:
+        return False, f"{manager} install timed out after {timeout}s"
+
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()[-400:]
+        if "password" in detail.lower() or "sudo" in detail.lower():
+            return False, f"sudo needs a password; run: {' '.join(plan[1])}"
+        return False, f"{manager} install failed: {detail}"
+
+    if have_ffprobe():
+        return True, f"installed with {manager}"
+    return False, f"{manager} reported success but ffprobe is still missing"
 
 
 def _install_genai(python: str) -> subprocess.CompletedProcess:

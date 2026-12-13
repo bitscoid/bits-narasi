@@ -80,6 +80,13 @@ key, source = runtime.find_key()
 assert key is None or key == os.environ.get("GEMINI_API_KEY", key)
 assert runtime.SAVED_KEY_FILE.parent.name == "bits-narasi"
 
+# ffprobe detection must survive a narrow PATH, and an installer must be named
+# for every machine this skill can plausibly run on.
+assert set(runtime.FFPROBE_FALLBACK_PATHS) >= {"/usr/bin/ffprobe"}
+assert len(runtime.FFMPEG_INSTALLERS) >= 5
+if runtime.ffprobe_path() is not None:
+    assert Path(runtime.ffprobe_path()).is_file()
+
 print(
     f"ok: {len(cs.FORMATS)} formats, {len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"
 )
