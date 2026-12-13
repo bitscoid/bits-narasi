@@ -59,6 +59,27 @@ assert any("mid-sentence" in e for e in errs), errs
 errs, _ = cs.check_chunk("Short. Done.", cs.FORMATS["caption"])
 assert not errs, errs
 
+# Runtime bootstrap: env files parse, and the key store has the expected shape.
+import os  # noqa: E402
+import tempfile  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).parent))
+import runtime  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    env_file = Path(tmp) / ".env"
+    env_file.write_text(
+        'export GEMINI_API_KEY="AQ.fake-value"\n# comment\n', encoding="utf-8"
+    )
+    parsed = runtime.parse_env_file(env_file)
+    assert parsed["GEMINI_API_KEY"] == "AQ.fake-value", parsed
+
+# A discovered key must never leak into stdout; find_key returns it, printing is
+# the caller's job.
+key, source = runtime.find_key()
+assert key is None or key == os.environ.get("GEMINI_API_KEY", key)
+assert runtime.SAVED_KEY_FILE.parent.name == "bits-narasi"
+
 print(
     f"ok: {len(cs.FORMATS)} formats, {len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"
 )

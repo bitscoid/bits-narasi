@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_script as cs  # noqa: E402
+import runtime  # noqa: E402
 
 # Free tier: 10 requests per day per model, verified against the 429 body.
 # Try the flagship first, fall back to the lite model, then stop and send the
@@ -130,6 +131,10 @@ def main() -> int:
     ap.add_argument("--style", default="", help="speech_metadata.style, sustained tone")
     ap.add_argument("--wps", type=float, help="override words/sec for the estimate")
     ap.add_argument(
+        "--save-key",
+        help="store this GEMINI_API_KEY in ~/.config/bits-narasi/.env, then use it",
+    )
+    ap.add_argument(
         "--out", type=Path, help="output WAV, default <episode>/tts/epNN.wav"
     )
     args = ap.parse_args()
@@ -154,21 +159,29 @@ def main() -> int:
             f"Split the script into two episodes, do not send it."
         )
 
-    if not os.environ.get("GEMINI_API_KEY"):
+    if args.save_key:
+        saved = runtime.save_key(args.save_key.strip())
+        print(f"note: key saved to {saved} (mode 600)", file=sys.stderr)
+
+    # Setup runs itself: install the SDK into the skill venv if missing, then
+    # look for the key in the environment and the usual .env files.
+    runtime.ensure_genai()
+    from google import genai
+    from google.genai import types
+
+    key_source = runtime.export_key()
+    if key_source is None:
         sys.exit(
-            "FAIL: GEMINI_API_KEY is not set, so the API path cannot run.\n"
+            "FAIL: GEMINI_API_KEY not found in the environment or any .env "
+            "file, so the API path cannot run.\n"
             "Setup:\n"
             "  1. Create a key at https://aistudio.google.com/api-keys\n"
-            "  2. export GEMINI_API_KEY='...'   (current shell only)\n"
-            "  3. pip install google-genai\n"
+            "  2. python scripts/setup.py --key AQ....   (saves it once)\n"
+            "     or export GEMINI_API_KEY='...'          (this shell only)\n"
+            "  3. run: python scripts/setup.py           (checks tooling)\n"
             "With no key, use the manual AI Studio path; see references/tts.md."
         )
-
-    try:
-        from google import genai
-        from google.genai import types
-    except ImportError:
-        sys.exit("FAIL: pip install google-genai (module google-genai not found)")
+    print(f"key: {key_source}", file=sys.stderr)
 
     client = genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],

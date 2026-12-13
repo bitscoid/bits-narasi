@@ -16,6 +16,9 @@ jobs:
         run: python -m py_compile scripts/*.py
       - name: Self-test
         run: python scripts/selftest.py
+      - name: Setup reports its state without a key
+        run: |
+          python scripts/setup.py --check || test $? -eq 1
       - name: Docs tables are not empty
         run: |
           python scripts/check_script.py --list-tags | wc -l

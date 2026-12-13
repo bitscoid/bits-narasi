@@ -24,14 +24,18 @@ git clone https://github.com/bitscoid/bits-narasi.git ~/.skills/bits-narasi
 
 Point your agent's skills directory at the clone, or copy the folder into wherever it loads skills from. Nothing else to install for the manual AI Studio path.
 
-For the API path:
+For the API path nothing needs installing by hand. The helper provisions a skill-local `.venv` and installs `google-genai` on first run, then reuses it.
+
+Set the key once, either way:
 
 ```sh
-pip install "google-genai>=3.0"
-export GEMINI_API_KEY="..."   # https://aistudio.google.com/api-keys
+python scripts/setup.py --key "AQ...."     # saves to ~/.config/bits-narasi/.env, mode 600
+export GEMINI_API_KEY="..."                # this shell only
 ```
 
-`ffmpeg` is optional. With it, the API helper measures the real WAV duration instead of only estimating.
+The helper also reads `GEMINI_API_KEY` from `./.env`, `~/.config/bits-narasi/.env`, and `~/.env`, so a saved key needs no shell setup. Run `python scripts/setup.py` for a readiness report, or `--check` to inspect without changing anything.
+
+`ffmpeg` is optional. With it, the API helper measures the real WAV duration and checks for silent truncation.
 
 ## Use
 

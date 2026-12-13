@@ -32,7 +32,9 @@ ep01/tts/part-02.txt
 
 For series work, and the only path that can verify real audio length.
 
-Requirements: `pip install "google-genai>=3.0"` (tested on 3.9.0), and `GEMINI_API_KEY` in the environment. `ffprobe` (from ffmpeg) is optional but enables the real-duration check.
+Requirements: `google-genai>=3.0`, and a `GEMINI_API_KEY`. Nothing to install by hand: the helper creates a skill-local `.venv` and installs the SDK on first run, then re-executes itself. `ffprobe` (from ffmpeg) is optional but enables the real-duration and truncation checks.
+
+Key lookup order, first match wins: the environment, `./.env`, `~/.config/bits-narasi/.env`, `~/.env`. Persist one with `python scripts/setup.py --key AQ....` (written mode 600).
 
 One episode = one request. The `long` ceiling of 2400 s stays inside both the 8192-token input limit and the length that came back complete in testing, so there is no chunking, no joining, no `ffmpeg -f concat`.
 

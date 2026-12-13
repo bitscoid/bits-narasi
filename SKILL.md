@@ -202,11 +202,21 @@ In the reply, not inside the files: word count, computed seconds, the mode and i
 
 Both deliver the same voice. Details live in `references/tts.md`.
 
-**API (`google-genai`), the default.** `python scripts/tts_generate.py <episode-dir> --format <slug> --mode <mode> --voice <Voice> --style "<style>"`. One request per episode, no chunks, and it measures the real WAV duration so the ceiling is verified, not estimated. It tries `gemini-3.8-flash-tts` then `gemini-3.8-flash-lite-tts`; pass `--model` to force one. Needs `pip install "google-genai>=3.0"` and `GEMINI_API_KEY`. `ffprobe` is optional and only enables the duration check.
+**API (`google-genai`), the default.** `python scripts/tts_generate.py <episode-dir> --format <slug> --mode <mode> --voice <Voice> --style "<style>"`. One request per episode, no chunks, and it measures the real WAV duration so the ceiling is verified, not estimated. It tries `gemini-3.8-flash-tts` then `gemini-3.8-flash-lite-tts`; pass `--model` to force one.
+
+It sets itself up. Do not stop to ask the user to install anything, and do not print manual instructions before trying:
+
+- **Missing SDK:** the helper creates `.venv` in the skill folder and installs `google-genai` there, then re-executes itself. Only if that fails does it report.
+- **Missing key:** it looks for `GEMINI_API_KEY` in the environment, then `./.env` in the working directory, `~/.config/bits-narasi/.env`, and `~/.env`. A key found in a file is used automatically.
+- **No key anywhere:** ask the user for it once, then save it with `python scripts/setup.py --key <key>` so later episodes work without repeating.
+- **ffprobe:** if missing, duration is estimated and truncation is not checked. Report it in one line with the install command; do not attempt `apt install` on the user's machine without asking.
+
+Run `python scripts/setup.py` when you need the full readiness report, or `python scripts/setup.py --check` to inspect without changing anything.
 
 Failure handling, report it instead of hiding it:
 
-- **No `GEMINI_API_KEY`:** the helper prints setup steps and exits. Tell the user to create a key at https://aistudio.google.com/api-keys and `export GEMINI_API_KEY=...`, or switch this episode to manual.
+- **SDK missing:** the helper installs it into the skill `.venv` and retries by itself. Nothing for the user to do.
+- **Key missing everywhere:** ask once, then `python scripts/setup.py --key <key>` to persist it. If the user has no key at all, say the web UI has a separate quota and switch to manual.
 - **Both models `429`:** the helper exits with the quota reason. Tell the user the API is out for today, that the web UI has a separate quota, and offer the manual path. Do not keep retrying.
 
 **Manual (AI Studio web).** User copies text into the Generate speech panel, sets the Style field, downloads WAV per chunk, then joins them. Use this when the API is exhausted or the user has no key.
