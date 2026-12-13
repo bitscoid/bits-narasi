@@ -22,4 +22,5 @@ jobs:
       - name: Docs tables are not empty
         run: |
           python scripts/check_script.py --list-tags | wc -l
+          python scripts/check_script.py --list-categories
           python scripts/check_script.py --show-formats

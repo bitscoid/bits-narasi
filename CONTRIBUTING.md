@@ -6,7 +6,7 @@ The skill is portable: no absolute paths anywhere. `runtime.py` locates itself w
 
 ## Ground rules
 
-- `scripts/check_script.py` is the single source of truth. `FORMATS`, `MODES`, and `VOCAL_TAGS` live there; the docs mirror them and defer with `--show-formats` / `--list-tags`. Never copy the numbers into prose where they can drift.
+- `scripts/check_script.py` is the single source of truth. `FORMATS`, `CATEGORIES`, `MODES`, and `VOCAL_TAGS` live there; the docs mirror them and defer with `--show-formats` / `--list-categories` / `--list-tags`. Never copy the numbers into prose where they can drift. `selftest.py` asserts that `CATEGORIES` and the table in `references/categories.md` are the same set.
 - Stdlib only. No new dependency for what Python already does.
 - Scripts must stay runnable on Python 3.10+ from any working directory, and must not hardcode absolute paths. CI runs them from the repo root; users run them from wherever they installed the clone.
 

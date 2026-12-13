@@ -64,8 +64,9 @@ All five scripts are stdlib-only Python. They run from any working directory bec
 
 ```sh
 python scripts/check_script.py --show-formats          # pace, caps, chunk bounds per format
+python scripts/check_script.py --list-categories       # the 22 category slugs and labels
 python scripts/check_script.py --list-tags             # the 41 allowed English vocal tags
-python scripts/check_script.py ep01/narrator-script.txt --format stickman --mode short
+python scripts/check_script.py ep01/narrator-script.txt --format stickman --category horror --mode short
 python scripts/check_script.py ep01/tts/part-01.txt --chunk --format stickman
 ```
 

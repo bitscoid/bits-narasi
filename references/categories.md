@@ -6,7 +6,7 @@ The table below is format-agnostic. If the chosen format is `stickman`, `whitebo
 
 ## Categories
 
-The `slug` column is the exact folder name used in `<format-slug>/<category-slug>/<title-slug>/...` under the user's current working directory. Never invent another spelling.
+The `slug` column is the exact folder name used in `<format-slug>/<category-slug>/<title-slug>/...` under the user's current working directory. Never invent another spelling. The same 22 slugs live in `CATEGORIES` in `scripts/check_script.py`; run `python scripts/check_script.py --list-categories` for the live set, and pass `--category <slug>` to check a script's folder name.
 
 | Category | slug | Typical length feel | Typical flow | Ending | Visual |
 |---|---|---|---|---|---|

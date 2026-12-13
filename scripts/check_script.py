@@ -67,6 +67,35 @@ MODES: dict[str, int] = {
 }
 DEFAULT_MODE = "long"
 
+# Category slugs. Unlike FORMATS these carry no numeric parameters, so the doc
+# stays the source of prose while this set guards the folder name: a slug that
+# is not here would create a folder the docs never mention.
+CATEGORIES: dict[str, str] = {
+    "inspirational": "Inspirational / religious",
+    "motivational": "Motivational",
+    "kids": "Kids / bedtime",
+    "horror": "Horror",
+    "horror-comedy": "Horror comedy",
+    "comedy": "Comedy",
+    "slice-of-life": "Slice of life",
+    "mystery": "Mystery",
+    "thriller": "Thriller",
+    "sci-fi": "Sci-fi",
+    "fantasy": "Fantasy",
+    "folklore": "Folklore Nusantara",
+    "mythology": "World mythology",
+    "fable": "Fable",
+    "drama": "Drama",
+    "action": "Action / survival",
+    "satire": "Satire",
+    "historical": "Historical fiction",
+    "biography": "Biography",
+    "true-crime": "True crime",
+    "romance": "Romance light",
+    "explainer": "Explainer",
+}
+DEFAULT_CATEGORY = "inspirational"
+
 # Hard input limit from the model page (gemini-3.8-flash-tts: input 8,192).
 # Measured at 1.44 tokens per Indonesian word (6264 words -> 9048 tokens).
 # 2400 s at 2.4 wps would be 5760 words and overflow, so the token budget is
@@ -309,12 +338,22 @@ def main() -> int:
         help=f"script format (default {DEFAULT_FORMAT}); see --show-formats",
     )
     parser.add_argument(
+        "--category",
+        choices=sorted(CATEGORIES),
+        help="category slug, checked against the folder-name set; see --list-categories",
+    )
+    parser.add_argument(
         "--wps",
         type=float,
         help="override words per second for this voice, from calibration",
     )
     parser.add_argument(
         "--list-tags", action="store_true", help="print the allowed vocal tags"
+    )
+    parser.add_argument(
+        "--list-categories",
+        action="store_true",
+        help="print the allowed category slugs",
     )
     parser.add_argument(
         "--show-formats", action="store_true", help="print the format table"
@@ -324,12 +363,19 @@ def main() -> int:
     if args.list_tags:
         print("\n".join(sorted(VOCAL_TAGS)))
         return 0
+    if args.list_categories:
+        for slug in sorted(CATEGORIES):
+            print(f"{slug:14} {CATEGORIES[slug]}")
+        return 0
     if args.show_formats:
         show_formats()
         return 0
 
     if args.file is None:
-        parser.error("script file is required unless --list-tags or --show-formats")
+        parser.error(
+            "script file is required unless --list-tags, --list-categories "
+            "or --show-formats"
+        )
 
     if not args.file.is_file():
         print(f"FAIL: file not found: {args.file}")

@@ -114,6 +114,20 @@ for path in skill_root.rglob("*"):
             offenders.append(f"{path.relative_to(skill_root)}: {pattern.pattern}")
 assert not offenders, offenders
 
+# Categories exist only as slugs plus prose, so prove the code set and the doc
+# table agree. A slug in one and not the other creates a folder the docs do not
+# describe, or documents a folder the code rejects.
+import re as _re  # noqa: E402
+
+cat_doc = (skill_root / "references" / "categories.md").read_text(encoding="utf-8")
+doc_slugs = set(_re.findall(r"^\| .+? \| `([a-z][a-z-]*)` \|", cat_doc, _re.M))
+assert len(cs.CATEGORIES) == 22, len(cs.CATEGORIES)
+assert doc_slugs == set(cs.CATEGORIES), {
+    "doc only": sorted(doc_slugs - set(cs.CATEGORIES)),
+    "code only": sorted(set(cs.CATEGORIES) - doc_slugs),
+}
+
 print(
-    f"ok: {len(cs.FORMATS)} formats, {len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"
+    f"ok: {len(cs.FORMATS)} formats, {len(cs.CATEGORIES)} categories, "
+    f"{len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"
 )
