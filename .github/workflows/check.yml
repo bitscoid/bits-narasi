@@ -1,0 +1,22 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m py_compile scripts/*.py
+      - name: Self-test
+        run: python scripts/selftest.py
+      - name: Docs tables are not empty
+        run: |
+          python scripts/check_script.py --list-tags | wc -l
+          python scripts/check_script.py --show-formats

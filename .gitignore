@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+venv/
+.env
+
+# generated narration output, never committed
+output/
+*.wav
