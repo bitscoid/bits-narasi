@@ -32,6 +32,27 @@ assert any("glued" in e for e in cs.clean_text_errors(GLUED))
 errs, _ = cs.check_script(LONG, cs.FORMATS["stickman"], "short", wps=2.1)
 assert any("over the short ceiling" in e for e in errs), errs
 
+# The 2400 s long ceiling must not fire on a normal long episode, and the input
+# token budget must fire on its own once words exceed it.
+mid = "kata " * 2000
+errs, _ = cs.check_script(mid, cs.FORMATS["audiobook"], "long", wps=2.4)
+assert not any("ceiling" in e for e in errs), errs
+assert cs.MODES["long"] == 2400, cs.MODES["long"]
+assert cs.INPUT_WORD_LIMIT == 5688, cs.INPUT_WORD_LIMIT
+
+over = "kata " * (cs.INPUT_WORD_LIMIT + 10)
+errs, _ = cs.check_script(over, cs.FORMATS["stickman"], "long", wps=2.1)
+assert any("input budget" in e for e in errs), errs
+
+# Truncation detection: a cut tail speaks faster than the script implies.
+assert cs.truncation_error(3132, 879.7, 2.4) is not None  # the real failure
+assert cs.truncation_error(6264, 2471.1, 2.4) is None  # the real complete run
+assert cs.truncation_error(810, 356.6, 2.1) is None
+assert cs.truncation_error(0, 0, 2.4) is None
+# A slow format read at normal speed must not be called truncated.
+assert cs.truncation_error(72, 28, 1.2) is None  # asmr, normal pace
+assert cs.truncation_error(150, 40, 1.2) is not None  # asmr, too fast to be real
+
 errs, _ = cs.check_chunk("ends mid sentence", cs.FORMATS["caption"])
 assert any("mid-sentence" in e for e in errs), errs
 

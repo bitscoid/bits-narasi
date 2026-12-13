@@ -33,7 +33,7 @@ The `slug` column is the exact folder name used in `output/<format-slug>/<catego
 | Romance light | `romance` | one meeting | meet, misunderstanding, one honest gesture | together, or gracefully apart | two silhouettes, distance, gift |
 | Explainer | `explainer` | one idea | question, three steps of reasoning, payoff | answer that surprises | diagram, arrows, split screen |
 
-Length is not fixed here. The **mode** (`references/modes.md`) caps each episode at 60 s (`short`) or 300 s (`long`); the story sets its own total and the episode count follows. The "feel" column is a rough hint for how much room a category usually wants, not a limit. Gemini 3.8 truncates audio silently at ~655 seconds, so never exceed the mode ceiling.
+Length is not fixed here. The **mode** (`references/modes.md`) caps each episode at 60 s (`short`) or 2400 s (`long`); the story sets its own total and the episode count follows. The "feel" column is a rough hint for how much room a category usually wants, not a limit. A `long` episode also stops at 5,688 words, the model's input budget.
 
 ## Offering direction in Stage 2
 

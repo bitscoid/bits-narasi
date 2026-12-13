@@ -58,13 +58,27 @@ FORMATS: dict[str, Format] = {
 DEFAULT_FORMAT = "stickman"
 
 # Mode caps the length of one episode file. The story sets its own total; the
-# mode only decides how many files. Hard TTS model limit ~655 s truncates
-# silently, so long mode stays at 300 s even though the model allows more.
+# mode only decides how many files. 2400 s comes from measurement: a 2471 s
+# audio came back complete in one request, while a 1200 s request truncated
+# silently on flash-lite. No request timed out up to 174 s of generation.
 MODES: dict[str, int] = {
     "short": 60,
-    "long": 300,
+    "long": 2400,
 }
 DEFAULT_MODE = "long"
+
+# Hard input limit from the model page (gemini-3.8-flash-tts: input 8,192).
+# Measured at 1.44 tokens per Indonesian word (6264 words -> 9048 tokens).
+# 2400 s at 2.4 wps would be 5760 words and overflow, so the token budget is
+# enforced separately from the seconds ceiling.
+INPUT_TOKEN_LIMIT = 8192
+TOKENS_PER_WORD = 1.44
+INPUT_WORD_LIMIT = int(INPUT_TOKEN_LIMIT / TOKENS_PER_WORD)
+
+# Output audio is billed at 25 tokens per second. Used to flag a silent cut:
+# real speech sits near the format's wps, so a much faster rate means the audio
+# stopped early and the words after the cut were never spoken.
+AUDIO_TOKENS_PER_SECOND = 25
 
 # Inline vocal tags Gemini 3.8 Flash TTS renders (English only), per its docs.
 VOCAL_TAGS = {
@@ -191,8 +205,42 @@ def check_script(
             f"~{seconds:.0f} seconds at {rate} wps, over the {mode} ceiling of "
             f"{ceiling} s per episode; split into another episode"
         )
+    if words > INPUT_WORD_LIMIT:
+        errors.append(
+            f"{words} words, over the {INPUT_WORD_LIMIT}-word input budget "
+            f"(about {INPUT_TOKEN_LIMIT} tokens, the model's hard input limit); "
+            f"split into another episode"
+        )
 
     return errors, warnings
+
+
+def truncation_error(
+    words: int, seconds: float, wps: float, slack: float = 1.35, floor: float = 3.4
+) -> str | None:
+    """Flag audio that stopped early.
+
+    A silent truncation returns HTTP 200 with no stop reason, so the only
+    signal is the spoken rate: real narration lands near the format's wps, and
+    a file that lost its tail speaks far faster than the script implies.
+
+    The floor keeps slow formats honest. `asmr` assumes 1.2 wps, but a normal
+    voice reading an asmr script still runs about 2.6; without the floor that
+    would look truncated. Pass a calibrated `--wps` to remove the guesswork.
+    """
+    if seconds <= 0 or words == 0:
+        return None
+    spoken_rate = words / seconds
+    limit = max(wps * slack, floor)
+    if spoken_rate > limit:
+        lost = words - round(seconds * wps)
+        return (
+            f"audio looks truncated: {words} words played in {seconds:.1f} s "
+            f"({spoken_rate:.2f} words/s, over the {limit:.2f} plausibility "
+            f"limit); roughly {lost} words are missing. The model cut the file "
+            f"silently. Calibrate with --wps if this voice really speaks that fast."
+        )
+    return None
 
 
 def check_chunk(script: str, fmt: Format) -> tuple[list[str], list[str]]:

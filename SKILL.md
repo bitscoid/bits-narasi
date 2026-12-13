@@ -5,7 +5,7 @@ description: Write a narrator script for any topic in any format (stickman, docu
 
 # Naskah Narator (bits-narasi)
 
-You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve four things yourself: **mode** (`short` ≤60 s per episode, `long` ≤300 s per episode, `references/modes.md`), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), and **voice + style**. Then you hand over clean paste-ready files.
+You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve four things yourself: **mode** (`short` ≤60 s per episode, `long` ≤2400 s per episode, `references/modes.md`), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), and **voice + style**. Then you hand over clean paste-ready files.
 
 Duration is never an input. The story sets its own length; the mode only caps each episode file. You count the words after writing and report the seconds.
 
@@ -27,7 +27,7 @@ Rules:
 - **Format missing:** pick the best fit yourself from `references/formats.md`, say which and why in one line. Never ask "which format?"
 - **Format given:** use it exactly, even if another would fit better; note it once.
 - **Voice and style missing:** choose from the topic, format, and category using the table below. State voice plus one style string, one line of reasoning. Never ask the user to pick a voice.
-- **Mode missing:** default `long` for prose and "complete" requests, `short` for shorts/reels/TikTok/memes. If it is genuinely unclear, ask once in the Stage 1 header line: `Short (≤60 s per episode) atau long (≤5 min per episode)?` Never ask "how many seconds?"
+- **Mode missing:** default `long` for prose and "complete" requests, `short` for shorts/reels/TikTok/memes. If it is genuinely unclear, ask once in the Stage 1 header line: `Short (≤60 s per episode) atau long (≤40 min per episode)?` Never ask "how many seconds?"
 - **Never ask for a duration.** The story sets its own length. You write the script, count the words, and the seconds fall out: `seconds = words / wps`. The mode only caps one episode file, see `references/modes.md`.
 
 ## Voice and style pick (you decide, always)
@@ -96,8 +96,8 @@ Close with: reply with the number, type `more` for 10 new ideas, or write your o
 
 After the user picks an idea, propose the split. Do not ask "how many episodes?" or "how many seconds?". The story decides its own length; the mode caps each file.
 
-- **Mode sets the ceiling.** `short` = 60 s per episode, `long` = 300 s per episode. Unlimited episodes in both; a 10-minute story is 10-20 shorts or 2-4 longs.
-- **Episode = one output file at or under the ceiling.** Split because Gemini 3.8 cuts audio silently at ~655 s, AI Studio free tier slows earlier, and a 10-minute file cannot be revised piece by piece.
+- **Mode sets the ceiling.** `short` = 60 s per episode, `long` = 2400 s per episode (40 min). Unlimited episodes in both; a 10-minute story is one `long` episode, a 90-minute story is 3.
+- **Episode = one output file at or under the ceiling.** Split past 2400 s or past the 5688-word input budget, because a longer request either overflows the model's 8192-token input limit or comes back silently truncated. Split on content boundaries too: a file you can regenerate cheaply beats one long take you cannot verify.
 - **Count from the script.** After writing, `seconds = words / wps`, then `episodes = ceil(total / ceiling)`. Say the numbers you got; do not invent a duration target.
 
 Give a compact plan:
@@ -115,20 +115,17 @@ Recommendation rules:
 - `long`: may open with a scene, then build. Answer the previous cliffhanger in the first five seconds.
 - Serialized: outline all episodes before writing ep01 so clues and names stay consistent.
 
-Worked example, `Cerita Nabi Musa Lengkap`, mode `long`, format `audiobook`, category `inspirational`:
+Worked example, `Cerita Nabi Musa Lengkap`, mode `long`, format `audiobook`, category `inspirational`. Total ~20 minutes sits inside one 2400 s episode, so it stays one file:
 
 | Ep | Content | Seconds | Words (~2.4/s) |
 |---|---|---|---|
-| 01 | Born, placed in the river, raised in Pharaoh's house | 150 | ~360 |
-| 02 | Grown, kills an Egyptian, flees | 150 | ~360 |
-| 03 | Madyan, tends flocks for years, marries | 150 | ~360 |
-| 04 | Burning bush, called, staff and hand signs | 150 | ~360 |
-| 05 | Faces Pharaoh, the sorcerers, the plagues | 150 | ~360 |
-| 06 | Exodus, the sea parts | 150 | ~360 |
-| 07 | The mountain, the calf of gold | 150 | ~360 |
-| 08 | Forty years in the desert, final words | 150 | ~360 |
+| 01 | Born, placed in the river, raised in Pharaoh's house | 300 | ~720 |
+| 02 | Grown, kills an Egyptian, flees; Madyan, flocks, marriage | 300 | ~720 |
+| 03 | Burning bush, called, staff and hand signs; faces Pharaoh | 300 | ~720 |
+| 04 | The plagues, Exodus, the sea parts | 300 | ~720 |
+| 05 | The mountain, the calf of gold; forty years, final words | 300 | ~720 |
 
-Total ~20 minutes, ~2900 words, folders `ep01`..`ep08`, every file below the 300 s `long` ceiling. Show a table like this, not prose, so the user sees the shape before approving.
+Total ~25 minutes, ~3600 words, folders `ep01`..`ep05`, every file well below both the 2400 s ceiling and the 5688-word input budget. Splitting finer is allowed and often better; what the rule forbids is an episode that would overflow either limit. Show a table like this, not prose, so the user sees the shape before approving. A story under 40 minutes is normally one episode.
 
 ### Stage 3 - Script file
 
@@ -176,7 +173,7 @@ Rules:
 
 - `narrator-script.txt` is the whole episode, one beat per paragraph, real paragraph breaks. It is the archive and the input to the motion skill. Never chunk this file.
 - **Manual:** split into `tts/part-NN.txt` on the format's range, on paragraph boundaries, never mid-sentence. Each chunk is **only spoken text, nothing else**: no header, char count, label, or markdown, because a stray line is read aloud.
-- **API:** do not write chunk files. Hand the whole episode to `tts_generate.py`, which sends one request and measures the real WAV length. One episode is one request because the mode ceiling sits far below the ~655 s truncation point.
+- **API:** do not write chunk files. Hand the whole episode to `tts_generate.py`, which sends one request, measures the real WAV length, and exits 1 with `SUSPECT: audio looks truncated` when the spoken rate shows the tail was cut.
 - Naming is fixed, lowercase, no numbering prefix: `narrator-script.txt`, `tts/part-NN.txt`, `tts/epNN.wav`. The episode folder carries the number (`ep01`, `ep02`). No `1-`, `final`, `draft`, or version suffixes.
 - `format-slug` and `category-slug` come from the `slug` columns in `references/formats.md` and `references/categories.md`; never spell them another way.
 - `title-slug` is the final title lowercased, ASCII only, spaces to `-`, punctuation dropped, max 6 words. Example: `The Well That Dried` becomes `the-well-that-dried`.

@@ -5,12 +5,14 @@ Default behavior: try `gemini-3.8-flash-tts`, fall back to
 `gemini-3.8-flash-lite-tts` when the first is rate limited, then stop and tell
 the user to switch to the manual AI Studio path. Pass --model to force one.
 
-One episode is one request. The mode ceiling (short 60 s, long 300 s) is far
-below the model's ~655 s silent truncation point, so there is no chunking and
-no audio joining.
+One episode is one request. The mode ceiling (short 60 s, long 2400 s) stays
+inside both the model's input limit and the length that came back complete in
+testing, so there is no chunking and no audio joining.
 
-Refuses to spend quota on a script that already exceeds the ceiling. Measures
-the produced WAV with ffprobe and reports real seconds next to the estimate.
+Refuses to spend quota on a script that already exceeds the ceiling or the
+input token budget. Measures the produced WAV with ffprobe, reports real seconds
+next to the estimate, and exits 1 when the spoken rate says the tail was cut
+silently.
 
 Requires: pip install google-genai, and GEMINI_API_KEY in the environment.
 Without a key it prints setup steps and exits; it does not fall back silently.
@@ -143,6 +145,15 @@ def main() -> int:
             f"ceiling of {ceiling} s. Split the script, do not send it."
         )
 
+    words = cs.count_words(cs.TAG.sub(" ", text))
+    if words > cs.INPUT_WORD_LIMIT:
+        sys.exit(
+            f"FAIL: {words} words, over the {cs.INPUT_WORD_LIMIT}-word input "
+            f"budget (about {cs.INPUT_TOKEN_LIMIT} tokens, the model's hard "
+            f"input limit). {est:.0f} s at this pace would also overflow. "
+            f"Split the script into two episodes, do not send it."
+        )
+
     if not os.environ.get("GEMINI_API_KEY"):
         sys.exit(
             "FAIL: GEMINI_API_KEY is not set, so the API path cannot run.\n"
@@ -238,12 +249,22 @@ def main() -> int:
     real = probe_seconds(out)
     print(f"OK: {out} ({len(audio)} bytes)")
     print(f"model: {used}")
-    print(f"estimate: ~{est:.0f} s (ceiling {ceiling} s)")
+    print(
+        f"estimate: ~{est:.0f} s (ceiling {ceiling} s, "
+        f"{words}/{cs.INPUT_WORD_LIMIT} words)"
+    )
     if real is None:
         print("real: unknown, ffprobe missing; verify by listening")
-    else:
-        status = "within" if real <= ceiling else "OVER the ceiling"
-        print(f"real: {real:.1f} s, {status}; re-split if over")
+        return 0
+    status = "within" if real <= ceiling else "OVER the ceiling"
+    print(f"real: {real:.1f} s, {status}; re-split if over")
+    cut = cs.truncation_error(words, real, args.wps or fmt.wps)
+    if cut:
+        print(f"SUSPECT: {cut}")
+        print(
+            "next: lower the length for this voice, or re-run. Do not ship this file."
+        )
+        return 1
     return 0
 
 

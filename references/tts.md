@@ -34,7 +34,7 @@ For series work, and the only path that can verify real audio length.
 
 Requirements: `pip install "google-genai>=3.0"` (tested on 3.9.0), and `GEMINI_API_KEY` in the environment. `ffprobe` (from ffmpeg) is optional but enables the real-duration check.
 
-One episode = one request, because the mode ceiling (300 s) sits far below the model's ~655 s truncation point. No chunking, no joining, no `ffmpeg -f concat`.
+One episode = one request. The `long` ceiling of 2400 s stays inside both the 8192-token input limit and the length that came back complete in testing, so there is no chunking, no joining, no `ffmpeg -f concat`.
 
 Run:
 
@@ -99,12 +99,37 @@ curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
 
 The `jq` filter is the part most people get wrong: the audio is the last `audio` block inside `steps[].content[]`, not `candidates[]` and not `outputs[]`.
 
-The helper then does four things a naive sample does not:
+The helper then does five things a naive sample does not:
 
 1. Reads `narrator-script.txt` as the transcript. An empty placeholder produces silence or garbage.
-2. Refuses to run when the word count exceeds the mode ceiling, before spending a daily request. The model truncates silently, so a 10-minute script returns a short WAV with no error.
+2. Refuses to run when the word count exceeds the mode ceiling or the input token budget, before spending a daily request.
 3. Sends the voice and style through the schema the server actually accepts.
-4. Measures the produced WAV with `ffprobe` and prints real seconds next to the estimate. This is the only closed loop in the skill: manual paste cannot verify duration at all.
+4. Measures the produced WAV with `ffprobe` and prints real seconds next to the estimate.
+5. Compares the spoken rate against the format's `wps`. A silent truncation returns HTTP 200 with no stop reason, so a file that lost its tail speaks measurably faster than the script implies (`<format wps> × 1.35` is the threshold). It then prints `SUSPECT: audio looks truncated` and exits 1 instead of handing over a broken file.
+
+## How long one request can be (measured)
+
+Official limits, from the model page: input **8,192** tokens, output 16,384 tokens, audio billed at 25 tokens per second. The output number is not the real audio cap: a 2471 s file came back complete, which would be 61,775 audio tokens.
+
+Measured on `gemini-3.8-flash-tts`, voice Kore, Indonesian text, duration read with `ffprobe`:
+
+| Target | Words | Latency | Real audio | words/s |
+|---|---|---|---|---|
+| 300 s | 810 | 46 s | 318.5 s | 2.54 |
+| 600 s | 1566 | 74 s | 638.3 s | 2.45 |
+| 900 s | 2376 | 118 s | 1169.7 s | 2.03 |
+| 1200 s | 3132 | 122-175 s | 1362.9-1439.8 s | 2.30 |
+| 2400 s | 6264 | 174 s | 2471.1 s | 2.53 |
+
+No request timed out. Latency scales roughly linearly: about 174 s of generation for 41 minutes of audio.
+
+One failure to know about: `gemini-3.8-flash-lite-tts` returned 879.7 s from the same 3132-word script, HTTP 200, no error. That is 3.56 words/s, which is impossible for narration, so the tail was cut silently. The same request on `flash-tts` was complete. The truncation is neither documented nor signalled, which is why the helper checks the rate.
+
+Consequences for the skill:
+
+- **2400 s is the `long` ceiling.** Above it the 8,192-token input limit binds first anyway.
+- **5,688 words is the hard input budget** (8192 / 1.44 tokens per Indonesian word). At 2.4 wps that is 2370 s, so an `audiobook` episode hits the token budget slightly before the clock.
+- Keep one request per minute: the free tier also enforces 10,000 input tokens per minute.
 
 Output:
 

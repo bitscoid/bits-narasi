@@ -70,11 +70,11 @@ python scripts/selftest.py
 python scripts/tts_generate.py ep01 --format stickman --mode short --voice Charon --style "slow, low, tense narrator"
 ```
 
-It tries `gemini-3.8-flash-tts`, falls back to `gemini-3.8-flash-lite-tts` on `429`, and stops with a clear message when both are out. It refuses to spend a request on a script that already exceeds the mode ceiling.
+It tries `gemini-3.8-flash-tts`, falls back to `gemini-3.8-flash-lite-tts` on `429`, and stops with a clear message when both are out. It refuses to spend a request on a script that already exceeds the mode ceiling or the 8,192-token input budget, and exits 1 with `SUSPECT: audio looks truncated` when the produced file speaks faster than the script implies, which is how a silent model truncation shows up.
 
 ## Modes, formats, categories
 
-- **Mode** caps one episode file: `short` 60 s, `long` 300 s. Unlimited episodes in both. Duration is never an input; `seconds = words / wps`.
+- **Mode** caps one episode file: `short` 60 s, `long` 2400 s. Unlimited episodes in both. Duration is never an input; `seconds = words / wps`.
 - **Format** is the shape of the script: 12 of them, from `stickman` to `audiobook`. Each sets pace, sentence caps, and chunk bounds.
 - **Category** is the content: 22 of them, from `horror` to `explainer`, each with its own content limits.
 
