@@ -87,6 +87,33 @@ assert len(runtime.FFMPEG_INSTALLERS) >= 5
 if runtime.ffprobe_path() is not None:
     assert Path(runtime.ffprobe_path()).is_file()
 
+# Portability guard: the skill must work from any install directory on any
+# machine, so no file may embed a machine-specific absolute path. `Path.home()`
+# and `Path(__file__)` are how code stays location-free.
+import re  # noqa: E402
+
+PATTERNS = [
+    re.compile(r"/root/"),
+    re.compile(r"/home/[a-z]"),
+    re.compile(r"/Users/[A-Za-z]"),
+    re.compile(r"[A-Za-z]:\\\\"),
+    re.compile(r"/tmp/"),
+]
+skill_root = Path(__file__).resolve().parent.parent
+offenders = []
+for path in skill_root.rglob("*"):
+    if not path.is_file() or ".git" in path.parts or ".venv" in path.parts:
+        continue
+    if path.name == "selftest.py":  # this file holds the patterns literally
+        continue
+    if path.suffix not in {".py", ".md", ".yml", ".yaml", ".json", ".txt"}:
+        continue
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for pattern in PATTERNS:
+        if pattern.search(text):
+            offenders.append(f"{path.relative_to(skill_root)}: {pattern.pattern}")
+assert not offenders, offenders
+
 print(
     f"ok: {len(cs.FORMATS)} formats, {len(cs.MODES)} modes, {len(cs.VOCAL_TAGS)} tags"
 )

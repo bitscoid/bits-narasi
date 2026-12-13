@@ -22,10 +22,10 @@ If neither is stated, default it: `long` for prose or "complete" requests, `shor
 
 `2400 s` is measured, not guessed. A 2471 s narration came back complete in one request, and no request timed out up to 174 s of generation time. Two hard limits sit above it and both are enforced by the checker:
 
-- **Input tokens: 8.192.** At about 1,44 tokens per Indonesian word that is `5.688` words. 2400 s at 2,4 wps would be 5760 words and overflow, so the token budget, not the clock, is often the real cap. The checker fails any script over `5.688` words (`INPUT_WORD_LIMIT` in `check_script.py`).
-- **Silent truncation.** One `gemini-3.8-flash-lite-tts` run returned 879,7 s from a script that should have run 1200 s, with HTTP 200 and no stop reason. Length alone does not guarantee completeness, so split on content, not on ambition: an episode you can re-generate cheaply is better than one long take you cannot verify.
+- **Input tokens: 8,192.** At about 1.44 tokens per Indonesian word that is `5,688` words. 2400 s at 2.4 wps would be 5760 words and overflow, so the token budget, not the clock, is often the real cap. The checker fails any script over `5,688` words (`INPUT_WORD_LIMIT` in `check_script.py`).
+- **Silent truncation.** One `gemini-3.8-flash-lite-tts` run returned 879.7 s from a script that should have run 1200 s, with HTTP 200 and no stop reason. Length alone does not guarantee completeness, so split on content, not on ambition: an episode you can re-generate cheaply is better than one long take you cannot verify.
 
-Split when the narration would run past 2400 s or past the word budget, not before. A 20-minute story is one `long` episode; a 90-minute story is 3 episodes.
+Split when the narration would run past 2400 s or past the word budget, not before.
 
 Both modes allow unlimited episodes. A 10-minute story in `short` mode is 10-20 episodes of 30-60 seconds, not one file. A 10-minute story in `long` mode is one episode; a 90-minute story is 3 episodes of 30 minutes.
 

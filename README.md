@@ -19,10 +19,19 @@ output/<format>/<category>/<title>/ep01/tts/part-01.txt        # manual path chu
 Requirements: Python 3.10+ and an agent that reads `SKILL.md` (OpenCode, Claude Code, or any runtime that supports the `SKILL.md` skill format).
 
 ```sh
-git clone https://github.com/bitscoid/bits-narasi.git ~/.skills/bits-narasi
+git clone https://github.com/bitscoid/bits-narasi.git bits-narasi
 ```
 
-Point your agent's skills directory at the clone, or copy the folder into wherever it loads skills from. Nothing else to install for the manual AI Studio path.
+Then move or symlink that folder into whichever directory your agent loads skills from:
+
+| Agent | Skills directory |
+|---|---|
+| OpenCode (global) | `~/.config/opencode/skills/bits-narasi` |
+| OpenCode (project) | `<project>/.opencode/skills/bits-narasi` |
+| Claude Code | `~/.claude/skills/bits-narasi` |
+| generic `SKILL.md` runtimes | `~/.agents/skills/bits-narasi` |
+
+Only the directory name matters: a folder containing `SKILL.md` is one skill, and the folder name is the skill ID. Nothing except the manual AI Studio path needs to be installed.
 
 For the API path nothing needs installing by hand. The helper provisions a skill-local `.venv` and installs `google-genai` on first run, then reuses it.
 
@@ -51,7 +60,7 @@ The agent runs four stages: resolve, ten ideas, episode split, script. You reply
 
 ## Scripts
 
-Both scripts are stdlib-only Python and run from the skill folder. `check_script.py` is the single source of truth for format parameters, so the docs never drift.
+All five scripts are stdlib-only Python. They run from any working directory because they locate the skill with `Path(__file__)`, and the clone works from any install path. `check_script.py` is the single source of truth for format parameters, so the docs never drift.
 
 ```sh
 python scripts/check_script.py --show-formats          # pace, caps, chunk bounds per format
@@ -93,6 +102,7 @@ Full details, the verified request shape, and the curl recipe live in [`referenc
 
 ```
 SKILL.md                       # the agent instructions
+CONTRIBUTING.md                # rules for changing tables and the TTS shape
 references/
   modes.md                     # ceilings and episode math
   formats.md                   # 12 formats and their signals
@@ -101,7 +111,10 @@ references/
   tts.md                       # API shape, voices, cost, rate limits
 scripts/
   check_script.py              # validator, single source of truth
+  runtime.py                   # venv bootstrap, key discovery, ffprobe install
+  setup.py                     # readiness report and key store
   tts_generate.py              # API helper with fallback chain
+  selftest.py                  # stdlib self-check for the tables
 ```
 
 ## License

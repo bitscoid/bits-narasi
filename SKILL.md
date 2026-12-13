@@ -183,7 +183,7 @@ Use the directory the user is actually working in. Never write inside the skill'
 
 For a series, write only the current episode's folder now. Do not pre-create `ep02` and later until you actually write them.
 
-Then validate the archive and fix until it passes, and validate every chunk too (run from the skill folder):
+Then validate the archive and fix until it passes, and validate every chunk too. Run the commands from the skill folder, wherever that clone lives on this machine; do not hardcode its path:
 
 ```
 python scripts/check_script.py <episode>/narrator-script.txt --format <format-slug> --mode <short|long>
