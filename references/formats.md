@@ -34,7 +34,7 @@ python scripts/check_script.py --show-formats
 | slug | wps | max sentence | max scene | visual rule | chunk floor-ceiling (chars) | short mode (≤60 s) |
 |---|---|---|---|---|---|---|
 | `stickman` | 2.1 | 14 | 18 | yes | 800-1500, hard 4000 | fits, ~126 words |
-| `documentary` | 2.3 | 20 | 30 | no | 1000-1800, hard 4000 | too dense, prefer `long` |
+| `documentary` | 2.16 | 20 | 30 | no | 1000-1800, hard 4000 | too dense, prefer `long` |
 | `explainer` | 2.2 | 18 | 24 | no | 1000-1800, hard 4000 | fits, one idea only |
 | `whiteboard` | 2.1 | 14 | 18 | yes | 800-1500, hard 4000 | fits, ~126 words |
 | `picture-book` | 1.6 | 8 | 12 | yes | 400-800, hard 2000 | fits, ~96 words |

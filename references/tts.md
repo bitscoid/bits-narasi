@@ -133,6 +133,12 @@ Consequences for the skill:
 - **5,688 words is the hard input budget** (8192 / 1.44 tokens per Indonesian word). At 2.4 wps that is 2370 s, so an `audiobook` episode hits the token budget slightly before the clock.
 - Keep one request per minute: the free tier also enforces 10,000 input tokens per minute.
 
+## Calibrating a format's `wps`
+
+The defaults in `FORMATS` are conservative guesses. A real series is the best calibration data there is: twelve `documentary` episodes at voice Schedar measured 2.08-2.29 words/s, mean 2.16, so `documentary` was lowered from 2.3 to 2.16. That moved the 60 s ceiling from 138 words to 130, which changes whether a short episode passes.
+
+Recalibrate when you have five or more measured episodes of the same format and voice: run `--series`, divide total words by total real seconds, and update the format row if the gap is above 5%.
+
 Output:
 
 ```

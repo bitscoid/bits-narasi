@@ -122,7 +122,13 @@ import re as _re  # noqa: E402
 
 cat_doc = (skill_root / "references" / "categories.md").read_text(encoding="utf-8")
 doc_slugs = set(_re.findall(r"^\| .+? \| `([a-z][a-z-]*)` \|", cat_doc, _re.M))
-assert len(cs.CATEGORIES) == 22, len(cs.CATEGORIES)
+assert len(cs.CATEGORIES) == 23, len(cs.CATEGORIES)
+
+# Documentation must not drift from the enforced set.
+assert "history" in cs.CATEGORIES
+assert cs.FORMATS["documentary"].wps == 2.16, (
+    "documentary wps was calibrated from 12 measured episodes (2.08-2.29)"
+)
 assert doc_slugs == set(cs.CATEGORIES), {
     "doc only": sorted(doc_slugs - set(cs.CATEGORIES)),
     "code only": sorted(set(cs.CATEGORIES) - doc_slugs),

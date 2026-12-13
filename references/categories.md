@@ -6,7 +6,7 @@ The table below is format-agnostic. If the chosen format is `stickman`, `whitebo
 
 ## Categories
 
-The `slug` column is the exact folder name used in `<format-slug>/<category-slug>/<title-slug>/...` under the user's current working directory. Never invent another spelling. The same 22 slugs live in `CATEGORIES` in `scripts/check_script.py`; run `python scripts/check_script.py --list-categories` for the live set, and pass `--category <slug>` to check a script's folder name.
+The `slug` column is the exact folder name used in `<format-slug>/<category-slug>/<title-slug>/...` under the user's current working directory. Never invent another spelling. The same category slugs live in `CATEGORIES` in `scripts/check_script.py`; run `python scripts/check_script.py --list-categories` for the live set, and pass `--category <slug>` to check a script's folder name.
 
 | Category | slug | Typical length feel | Typical flow | Ending | Visual |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ The `slug` column is the exact folder name used in `<format-slug>/<category-slug
 | Action / survival | `action` | one escape | goal plus obstacle chain, resource runs out | survive at a cost, or fail on the last line | running, climbing, fire, flood |
 | Satire | `satire` | one deadpan jab | familiar system, one rule inverted, absurd escalation | joke lands on the system, not a victim | queue, office, uniform, signage |
 | Historical fiction | `historical` | needs a series | period detail, fictional person inside a real event | bittersweet or cautionary | tools, clothing, setting |
+| History, real events | `history` | needs a series | real period, real institutions, documented decisions | how it ended, and what it cost | archive photo, map, ruin, document |
 | Biography | `biography` | needs a series | public figure's turning point, obstacle, choice | legacy or unresolved cost | portrait silhouette, document, era prop |
 | True crime | `true-crime` | needs a series | event, documented facts, investigation | justice, or an open question | timeline, map, evidence board |
 | Romance light | `romance` | one meeting | meet, misunderstanding, one honest gesture | together, or gracefully apart | two silhouettes, distance, gift |
@@ -79,6 +80,7 @@ Per category:
 | Action / survival | no realistic weapon or explosive instructions |
 | Satire | target institutions, not the vulnerable |
 | Historical fiction | label fiction; do not present invention as fact |
+| History, real events | no invented dialogue or scenes for named figures; attribute claims to sources; mark disputed dates and numbers as disputed; no national glorification or blame |
 | Biography | public figures only; no invented quotes; no defamation; note disputed facts |
 | True crime | names of the accused handled carefully, presumption of innocence, no method detail, center the victims with dignity |
 | Romance light | age-appropriate |

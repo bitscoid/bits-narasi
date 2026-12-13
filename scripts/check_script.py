@@ -21,12 +21,15 @@ Usage:
   python check_script.py --list-categories
   python check_script.py --show-modes
   python check_script.py --show-formats
+  python check_script.py --series <series-dir> --format stickman --mode long
   python check_script.py --title-slug the-well-that-dried
 Exit: 0 pass, 1 errors present.
 """
 
 import argparse
 import re
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,7 +49,7 @@ class Format:
 # Authoritative per-format parameters. Default format is stickman.
 FORMATS: dict[str, Format] = {
     "stickman": Format(2.1, 14, 18, True, 800, 1500, 4000),
-    "documentary": Format(2.3, 20, 30, False, 1000, 1800, 4000),
+    "documentary": Format(2.16, 20, 30, False, 1000, 1800, 4000),
     "explainer": Format(2.2, 18, 24, False, 1000, 1800, 4000),
     "whiteboard": Format(2.1, 14, 18, True, 800, 1500, 4000),
     "picture-book": Format(1.6, 8, 12, True, 400, 800, 2000),
@@ -92,6 +95,7 @@ CATEGORIES: dict[str, str] = {
     "action": "Action / survival",
     "satire": "Satire",
     "historical": "Historical fiction",
+    "history": "History, real events",
     "biography": "Biography",
     "true-crime": "True crime",
     "romance": "Romance light",
@@ -360,6 +364,103 @@ def check_chunk(script: str, fmt: Format) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def probe_path(wav: "Path") -> float | None:
+    """Real length of a WAV, or None when ffprobe is unavailable.
+
+    check_script.py stays stdlib-only, so ffprobe is called directly instead of
+    importing the runtime module used by the TTS helper.
+    """
+    probe = shutil.which("ffprobe")
+    if not probe:
+        for candidate in (
+            "/usr/bin/ffprobe",
+            "/usr/local/bin/ffprobe",
+            "/bin/ffprobe",
+            "/opt/homebrew/bin/ffprobe",
+            "/snap/bin/ffprobe",
+        ):
+            if Path(candidate).is_file():
+                probe = candidate
+                break
+    if not probe:
+        return None
+    try:
+        out = subprocess.run(
+            [
+                probe,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "csv=p=0",
+                str(wav),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    try:
+        return float(out.stdout.strip())
+    except ValueError:
+        return None
+
+
+def show_series(root: "Path", fmt: "Format", mode: str, wps: float | None) -> int:
+    """Report every episode under a series folder, with totals.
+
+    The agent used to add twelve word counts by hand and got 7,577 instead of
+    8,001, so the totals are computed here.
+    """
+    from pathlib import Path as _Path
+
+    root = _Path(root)
+    eps = sorted(p for p in root.iterdir() if p.is_dir() and p.name.startswith("ep"))
+    if not eps:
+        print(f"FAIL: no epNN folders under {root}")
+        return 1
+    rate = wps or fmt.wps
+    total_words = 0
+    total_seconds = 0.0
+    total_real = 0.0
+    print(f"{'ep':<6}{'words':>7}{'est s':>8}{'real s':>9}  status")
+    for ep in eps:
+        script = ep / "narrator-script.txt"
+        if not script.is_file():
+            print(f"{ep.name:<6}{'-':>7}{'-':>8}{'-':>9}  missing narrator-script.txt")
+            continue
+        text = script.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip()
+        errs, warns = check_script(text, fmt, mode, check_length=False, wps=rate)
+        words = count_words(TAG.sub(" ", text))
+        est = words / rate
+        total_words += words
+        total_seconds += est
+        wav = ep / "tts" / f"{ep.name}.wav"
+        real = ""
+        status = (
+            "ok" if not errs and not warns else f"{len(errs)} fail {len(warns)} warn"
+        )
+        if wav.is_file():
+            secs = probe_path(wav)
+            if secs is not None:
+                total_real += secs
+                if secs > MODES[mode]:
+                    status = f"OVER {MODES[mode]} s"
+                real = f"{secs:.1f}"
+        print(f"{ep.name:<6}{words:>7}{est:>8.0f}{real:>9}  {status}")
+    print(
+        f"{'total':<6}{total_words:>7}{total_seconds:>8.0f}"
+        f"{total_real:>9.1f}  {len(eps)} episodes"
+    )
+    print(
+        f"budget per file: {INPUT_WORD_LIMIT} words; per-file ceiling: {MODES[mode]} s"
+    )
+    return 0
+
+
 def show_formats() -> None:
     print(
         f"{'format':<14}{'wps':>5}{'sent':>6}{'scene':>7}{'visual':>8}"
@@ -448,9 +549,18 @@ def main() -> int:
         help="print the allowed category slugs",
     )
     parser.add_argument(
+        "--series",
+        type=Path,
+        help="report every epNN folder under this series dir, with totals",
+    )
+    parser.add_argument(
         "--show-formats", action="store_true", help="print the format table"
     )
     args = parser.parse_args()
+
+    if args.series:
+        fmt = FORMATS[args.format]
+        return show_series(args.series, fmt, args.mode, args.wps)
 
     if args.list_tags:
         print("\n".join(sorted(VOCAL_TAGS)))

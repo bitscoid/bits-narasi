@@ -215,7 +215,11 @@ Add `--wps <value>` if you calibrated the voice. The first command fails if the 
 
 If you cannot run code, count words yourself. Narration is always Indonesian; the files hold only spoken Indonesian plus allowed English vocal tags in angle brackets.
 
-Warnings are not optional. `scene N: X words` means split that scene; `sentence of X words` means shorten it. Chunk WARN about char range means rebalance the split; a FAIL means fix before replying. Never hand over a script that fails the checker.
+Warnings are not optional. `scene N: X words` means split that scene; `sentence of X words` means shorten it. Chunk WARN about char range means rebalance the split; a FAIL means fix before replying. Never hand over a script that fails the checker. Fix warnings before the audio step, not after: a warned scene is the one the voice will rush.
+
+**Totals come from `--series`, never from adding by hand.** After a series, run `python scripts/check_script.py --series <series-dir> --format <slug> --mode <mode>` for per-episode words, estimates, real WAV seconds, and the totals. A hand sum of twelve episodes has already been wrong by 424 words.
+
+**One model for the whole series.** If an episode falls back to `gemini-3.8-flash-lite-tts` while the rest used `flash-tts`, the timbre changes mid-series. Say so plainly and offer to regenerate that episode the next day when the primary model has quota. A silent fallback must not quietly split the series in two.
 
 In the reply, not inside the files: word count, computed seconds, the mode and its ceiling, the voice and style string, the delivery path used (API, or manual plus the reason), the chunk table for manual (part number, char count, rough seconds), one or two direction lines (tone, pace, which part to slow down), and the next step. Manual: paste `tts/part-01.txt` through the rest. API: run `python <skill>/scripts/tts_generate.py <episode-dir> --format <slug> --mode <mode> --voice <Voice> --style "<style>"` from the user's working directory (`<episode-dir>` is relative to it, and the WAV lands in `<episode-dir>/tts/`), then read the real duration it prints. Either way, attach the script and audio to the motion skill. Offer the next episode or a new topic.
 
