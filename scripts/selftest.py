@@ -149,8 +149,10 @@ assert cs.slug_errors("zombie_di_kos") != []
 # The voice tables in SKILL.md are a recommendation surface, not the whitelist,
 # but a name that does not exist there would send the user to a rejected voice.
 skill_doc = (skill_root / "SKILL.md").read_text(encoding="utf-8")
-assert "type `more` for 10 new ideas" in skill_doc
-assert "ketik semua" in skill_doc, "the series reply must be offered"
+assert "1,4,7" in skill_doc, "the subset reply must be offered"
+assert "atau ketik `semua`" in skill_doc, "the whole-list reply must be offered"
+assert "not by a fixed ten" in skill_doc, "the idea count must follow the topic"
+assert "gives 10 title ideas" not in skill_doc, "the fixed-ten claim must stay gone"
 voice_start = skill_doc.index("## Voice and style pick")
 voice_block = skill_doc[voice_start : skill_doc.index("## ", voice_start + 10)]
 named = set(_re.findall(r"\b(" + "|".join(cs.VOICES) + r")\b", voice_block))

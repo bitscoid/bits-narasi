@@ -56,7 +56,7 @@ topik: zombie di kos, 60 detik, plot twist
 format explainer: cara kerja otak
 ```
 
-The agent runs four stages: resolve, ten ideas, episode split, script. You reply `go` at the split and it writes and validates the file.
+The agent runs four stages: resolve, ideas, episode split, script. The number of ideas follows the topic: a list topic (prophets, kings, periods) is enumerated in full, an open theme offers ten angles. You reply `go` at the split and it writes and validates the file.
 
 ## Example prompts
 
@@ -78,10 +78,11 @@ The only required input is a topic. Everything else is optional, and the agent p
 
 Fields the agent accepts in a prompt: topic, `kategori <slug>`, `format <slug>`, `mode short|long`, `voice <Name>`, `style "..."`, `series`/`part N`, `plot twist`, `<N> detik`. Anything it does not recognise is treated as story direction, not as a setting.
 
-Two ways to reply to the 10 ideas:
+Two ways to reply to the ideas:
 
 - **A number.** That one idea becomes one episode; the agent then proposes the split for that single story.
-- **`semua`.** The 10 ideas are treated as the episode outline and written in order, one file at a time, each validated before the next. Use this when the prompt said "lengkap" and you want the whole thing, not one slice.
+- **`semua`.** The whole list is treated as the episode outline and written in order, one file at a time, each validated before the next. Use this when the prompt said "lengkap" and you want the whole thing, not one slice.
+- **Several numbers** (`1,4,7`). Only those rows, kept in order and renumbered from `ep01`.
 
 ### What a full turn looks like
 
@@ -109,6 +110,31 @@ You:   go
 
 Agent: writes stickman/horror/kamar-nomor-tujuh/ep01/narrator-script.txt,
        validates it, then offers the audio step.
+```
+
+A list topic behaves differently: the rows are the real set, not ten angles.
+
+```
+You:   kisah para nabi lengkap
+
+Agent: mode long · format audiobook · category inspirational · voice Kore
+       style "calm, warm, measured narrator, gentle reverence, slow pace"
+
+       24 nabi, urut kronologis
+
+       | No | Title      | Hook |
+       |----|------------|------|
+       | 1  | Nabi Adam  | ...  |
+       | 2  | Nabi Idris | ...  |
+       ... (all 24 rows, not truncated)
+
+       balas nomor untuk satu, balas beberapa nomor (1,4,7), atau ketik semua
+
+You:   semua
+
+Agent: 24 episodes, ~30 minutes total, ~2.4 wps, folders ep01..ep24
+
+       Type `go` or say what to change.
 ```
 
 Nothing is written to disk until you approve the split. Each turn ends with one clear next action, and the agent never asks how many seconds or which voice.

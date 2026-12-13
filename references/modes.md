@@ -4,7 +4,7 @@ A **mode** sets the maximum length of one episode file. It does not set how long
 
 Never ask the user "how many seconds?" and never ask "how many episodes?". Resolve the mode, write the script, count the words, and the episode count falls out of it.
 
-When the prompt says "lengkap" or "full", the ten idea rows are the proposed episode list, not ten alternatives. The agent should offer `semua` so the whole history is written in order, one validated file at a time.
+When the prompt says "lengkap" or "full", the idea rows are the proposed episode list, not alternatives, and the count is whatever the topic needs. The agent should offer `semua` so the whole history is written in order, one validated file at a time. There is no upper bound on episode count; a 24-prophet series is 24 episodes.
 
 ## Why an "episode" exists at all
 

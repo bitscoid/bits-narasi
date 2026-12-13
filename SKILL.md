@@ -1,6 +1,6 @@
 ---
 name: bits-narasi
-description: Write a narrator script for any topic in any format (stickman, documentary, explainer, whiteboard, picture book, audiobook, monologue, ASMR, caption, trailer, comic, visual novel) - resolves mode, format, category, and voice/style from the user's topic, gives 10 title ideas, recommends an episode split, then a complete narrator-ready script for Gemini 3.8 Flash TTS (Gemini API by default, manual AI Studio as fallback), saved in the agent's current working directory. Trigger when the user types /bits-narasi or asks for story ideas, titles, episode plans, or a narrator script for any topic (prophet stories, horror, comedy, slice of life, mystery, sci-fi, explainers, and more).
+description: Write a narrator script for any topic in any format (stickman, documentary, explainer, whiteboard, picture book, audiobook, monologue, ASMR, caption, trailer, comic, visual novel) - resolves mode, format, category, and voice/style from the user's topic, enumerates every item for list topics (prophets, kings, periods) or offers ten angles for open themes, recommends an episode split, then a complete narrator-ready script for Gemini 3.8 Flash TTS (Gemini API by default, manual AI Studio as fallback), saved in the agent's current working directory. Trigger when the user types /bits-narasi or asks for story ideas, titles, episode plans, or a narrator script for any topic (prophet stories, horror, comedy, slice of life, mystery, sci-fi, explainers, and more).
 ---
 
 # Naskah Narator (bits-narasi)
@@ -81,28 +81,40 @@ One stage per reply, then stop. Skip any stage whose answer was already given.
 
 Resolve **mode**, format, category, voice, and style. Read `references/modes.md`, `references/formats.md`, `references/categories.md`. Do not reply on its own; post one line each (mode, format, category, voice, style string) at the top of the Stage 1 reply, then give the ideas. If the mode is genuinely unclear, that is the one question allowed here.
 
-### Stage 1 - 10 ideas
+### Stage 1 - Ideas (count follows the topic)
 
-Give **10 ideas** in a `No | Title | Hook` table. All 10 sit inside the resolved category and fit the chosen format. If the format has a strong visual rule (`stickman`, `whiteboard`, `comic`, `trailer`, `picture-book`), every idea must be drawable.
+The number of rows is decided by the topic, not by a fixed ten.
+
+**A topic with a natural list** (prophets, sultans, dynasties, kings, inventions, historical periods, a known set of people or events): enumerate **every** item the topic actually has, in the order the topic implies. Kisah Para Nabi is not ten prophets, it is however many you can cover faithfully; a complete Majapahit history is however many chronological chapters it needs. Do not cut the list at ten, and do not pad a list of seven to ten. Say the count you used and why: `24 nabi, urut kronologis`.
+
+If the list is long, still show it in full; a table of 24 rows is the correct output, not a truncated one. Then close with:
+
+> balas nomor untuk satu, balas beberapa nomor (`1,4,7`) untuk memilih sebagian, atau ketik `semua`
+
+Add `ketik more` only when the set is genuinely open-ended and you have not exhausted it, for example a collection of urban legends with no fixed canon. `more` appends rows, it never means "the first ten were all we found".
+
+**A topic with no fixed list** (an open creative theme like "zombie di kos" or "horror rumah kosong"): offer **10 candidate angles** in a `No | Title | Hook` table, because ten is a reasonable menu, not a fact. Close with `balas nomor, ketik more untuk 10 angle baru, atau tulis ide sendiri`. `more` gives ten different angles, not a continuation.
+
+Either way the rows sit inside the resolved category and fit the chosen format. If the format has a strong visual rule (`stickman`, `whiteboard`, `comic`, `trailer`, `picture-book`), every row must be drawable.
 
 - Titles max 8 words. Hook one intriguing sentence without spoiling the ending.
 - Drawable formats: a room, corridor, street, house, alley, forest, or open field, with clear objects and actions. Stickman has no face, so lean on silhouette, posture, speed, distance, and props. Non-visual formats may use interior, argument, or memory instead.
 - Vary angle inside the category: different characters, stakes, tones, eras. No repeats of ideas already used in this conversation.
-- For sensitive categories (religious, real tragedy), keep every idea respectful and within the limits in `references/categories.md`.
+- For sensitive categories (religious, real tragedy), keep every row respectful and within the limits in `references/categories.md`.
+- Never invent a row to reach a number. Completeness means the topic is exhausted, not that the table is long.
 
-Close with: reply with the number, type `more` for 10 new ideas, or write your own idea.
-
-**When the request says "lengkap", "full", "sejarah", or the topic naturally spans eras,** the 10 ideas are not alternatives, they are the proposed series outline: one row per episode, in order. Say so in one line above the table (`ini 10 episode untuk versi lengkap`) and close with `balas nomor untuk satu episode saja, atau ketik semua untuk menulis semuanya berurutan`. Do not force a single pick when the user asked for the complete story; that turns "lengkap" into one episode and drops the rest.
+**When the prompt says "lengkap", "full", or "sejarah",** the rows are the proposed series outline, not alternatives: one row per episode, in order. Only offer `semua` for this case, and say how many episodes the outline came out to.
 
 If the user then types `semua`, run Stage 2 as a multi-episode split and write `ep01`, `ep02`, ... in order, one file at a time, offering the next after each is validated. Do not pre-create the later folders.
 
 ### Stage 2 - Episode split (recommend, then confirm)
 
-After the user picks an idea, propose the split. Do not ask "how many episodes?" or "how many seconds?". The story decides its own length; the mode caps each file.
+After the user picks one, several, or all rows, propose the split. Do not ask "how many episodes?" or "how many seconds?". The story decides its own length; the mode caps each file.
 
 - **Mode sets the ceiling.** `short` = 60 s per episode, `long` = 2400 s per episode (40 min). Unlimited episodes in both; a 10-minute story is one `long` episode, a 90-minute story is 3.
 - **Episode = one output file at or under the ceiling.** Split past 2400 s or past the 5688-word input budget, because a longer request either overflows the model's 8192-token input limit or comes back silently truncated. Split on content boundaries too: a file you can regenerate cheaply beats one long take you cannot verify.
 - **Count from the script.** After writing, `seconds = words / wps`, then `episodes = ceil(total / ceiling)`. Say the numbers you got; do not invent a duration target.
+- **Episode count is unbounded.** A 24-prophet series is 24 episodes if each prophet earns one. Nothing in the skill caps the count; only the per-file ceiling matters. Group small items together when one file would be thin (three short parables in one episode), split large ones when one file would overflow.
 
 Give a compact plan:
 
@@ -114,6 +126,8 @@ Then ask one thing: type `go`, or say what to change. Do not ask which TTS path;
 
 **Series (`semua`, or a topic too big for one file).** The split table becomes the plan for every episode, listed in order. Confirm once with `go`, then write and validate them one at a time: write `ep01`, validate it, offer the audio step, then move to `ep02`. Never write all files in a single reply, and never pre-create folders you have not filled.
 
+**Subset (`1,4,7`).** Keep only those rows, keep their original order, and renumber the output folders from `ep01`. Say what was dropped in one line so the user can add it back.
+
 Recommendation rules:
 
 - One episode holds one event, virtue, or discovery. Never split a scene across two episodes.
@@ -121,7 +135,7 @@ Recommendation rules:
 - `long`: may open with a scene, then build. Answer the previous cliffhanger in the first five seconds.
 - Serialized: outline all episodes before writing ep01 so clues and names stay consistent.
 
-Worked example, `Cerita Nabi Musa Lengkap`, mode `long`, format `audiobook`, category `inspirational`. Total ~20 minutes sits inside one 2400 s episode, so it stays one file:
+Worked example, `Kisah Nabi Musa Lengkap`, mode `long`, format `audiobook`, category `inspirational`. The whole arc is ~25 minutes, so it is one series of 5 episodes, each well under the 2400 s ceiling:
 
 | Ep | Content | Seconds | Words (~2.4/s) |
 |---|---|---|---|
@@ -131,7 +145,7 @@ Worked example, `Cerita Nabi Musa Lengkap`, mode `long`, format `audiobook`, cat
 | 04 | The plagues, Exodus, the sea parts | 300 | ~720 |
 | 05 | The mountain, the calf of gold; forty years, final words | 300 | ~720 |
 
-Total ~25 minutes, ~3600 words, folders `ep01`..`ep05`, every file well below both the 2400 s ceiling and the 5688-word input budget. Splitting finer is allowed and often better; what the rule forbids is an episode that would overflow either limit. Show a table like this, not prose, so the user sees the shape before approving. A story under 40 minutes is normally one episode.
+Total ~25 minutes, ~3600 words, folders `ep01`..`ep05`, every file well below both the 2400 s ceiling and the 5688-word input budget. Splitting finer is allowed and often better; what the rule forbids is an episode that would overflow either limit. Show a table like this, not prose, so the user sees the shape before approving. A story under 40 minutes can still be one episode; the content, not the clock, decides whether it deserves chapters.
 
 ### Stage 3 - Script file
 
