@@ -23,7 +23,20 @@ So an episode is a repair boundary, not an artistic one. The user is not asked t
 | "shorts", "TikTok", "reels", "short", "vertikal", "30 detik", "under a minute" | `short` |
 | "lengkap", "full", "sejarah", "series", "part 1", "episode", "long", "YouTube" | `long` |
 
-If neither is stated, default it: `long` for prose or "complete" requests, `short` for reels, TikTok, shorts, or memes. Only if the topic gives no signal at all, ask once in the Stage 1 header line: `Short (≤60 s per episode) atau long (≤40 min per episode)?` Never ask anything else.
+If neither is stated, decide whether the topic itself leans one way:
+
+- `short` when the idea is one beat, one joke, one image, or one reveal.
+- `long` when the request is a whole story, a list topic, or a subject that needs
+  several arcs.
+- **Ask once** when it could plausibly be either, in the Stage 1 header line:
+  `Short (≤60 s, 9:16) / Long (≤40 min, 16:9) / Auto (saya pilih sesuai topik)?`
+
+`Auto` is an answer, not a refusal: pick `short` or `long` from the topic, say why
+in one line, and continue as if the user had named it. If the user ignores the
+question, resolve it the same way at Stage 2 and state the choice.
+
+Aspect follows the mode either way, so `Auto` never leaves the frame undecided.
+Never ask "how many seconds?", and never ask this more than once.
 
 ## Ceilings
 

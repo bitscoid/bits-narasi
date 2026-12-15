@@ -27,7 +27,7 @@ Rules:
 - **Format missing:** pick the best fit yourself from `references/formats.md`, say which and why in one line. Never ask "which format?"
 - **Format given:** use it exactly, even if another would fit better; note it once.
 - **Voice and style missing:** choose from the topic, format, and category using the table below. State voice plus one style string, one line of reasoning. Never ask the user to pick a voice.
-- **Mode missing:** default `long` for prose and "complete" requests, `short` for shorts/reels/TikTok/memes. If it is genuinely unclear, ask once in the Stage 1 header line: `Short (≤60 s per episode) atau long (≤40 min per episode)?` Never ask "how many seconds?"
+- **Mode missing:** resolve it when the prompt gives a clear signal: `short` for shorts/reels/TikTok/memes/"60 detik", `long` for "lengkap", "sejarah", a series, "YouTube", or a request for the whole story. When the topic could plausibly be either, ask once in the Stage 1 header line: `Short (≤60 s, 9:16) / Long (≤40 min, 16:9) / Auto (saya pilih sesuai topik)?` If the user answers `Auto`, pick the mode that fits the topic, say why in one line, and continue. Never ask "how many seconds?"
 - **Never ask for a duration.** The story sets its own length. You write the script, count the words, and the seconds fall out: `seconds = words / wps`. The mode only caps one episode file, see `references/modes.md`.
 
 ## Voice and style pick (you decide, always)
@@ -79,7 +79,7 @@ One stage per reply, then stop. Skip any stage whose answer was already given.
 
 ### Stage 0 - Resolve (folded into Stage 1, no separate reply)
 
-Resolve **mode**, format, category, voice, and style. Read `references/modes.md`, `references/formats.md`, `references/categories.md`. Do not reply on its own; post one line each (mode, format, category, voice, style string) at the top of the Stage 1 reply, then give the ideas. If the mode is genuinely unclear, that is the one question allowed here.
+Resolve **mode**, format, category, voice, and style. Read `references/modes.md`, `references/formats.md`, `references/categories.md`. Do not reply on its own; post one line each (mode, format, category, voice, style string) at the top of the Stage 1 reply, then give the ideas. If the mode is genuinely unclear, that is the one question allowed here: offer `Short`, `Long`, or `Auto`.
 
 ### Stage 1 - Ideas (count follows the topic)
 

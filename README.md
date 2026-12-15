@@ -58,6 +58,8 @@ format explainer: cara kerja otak
 
 The agent runs four stages: resolve, ideas, episode split, script. The number of ideas follows the topic: a list topic (prophets, kings, periods) is enumerated in full, an open theme offers ten angles. You reply `go` at the split and it writes and validates the file.
 
+When the topic could be either a 60-second portrait short or a longer landscape episode, it asks once: `Short / Long / Auto`. `Auto` means it picks from the topic and tells you why. It never asks how many seconds.
+
 ## Example prompts
 
 The only required input is a topic. Everything else is optional, and the agent picks whatever you leave out. Add a field only when you care about it.
