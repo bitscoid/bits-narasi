@@ -40,6 +40,7 @@ assert not any("ceiling" in e for e in errs), errs
 assert cs.MODES["long"] == 2400, cs.MODES["long"]
 assert cs.INPUT_WORD_LIMIT == 5688, cs.INPUT_WORD_LIMIT
 assert sorted(cs.MODES) == ["long", "short"], sorted(cs.MODES)
+assert cs.MODE_ASPECT == {"short": "9:16", "long": "16:9"}, cs.MODE_ASPECT
 
 over = "kata " * (cs.INPUT_WORD_LIMIT + 10)
 errs, _ = cs.check_script(over, cs.FORMATS["stickman"], "long", wps=2.1)

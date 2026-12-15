@@ -73,6 +73,14 @@ MODES: dict[str, int] = {
 }
 DEFAULT_MODE = "long"
 
+# One orientation per mode. Portrait work is capped at the short ceiling; long
+# episodes are landscape. The agent records this in the episode's meta.json so
+# the video stage never has to guess a frame shape.
+MODE_ASPECT: dict[str, str] = {
+    "short": "9:16",
+    "long": "16:9",
+}
+
 # Category slugs. Unlike FORMATS these carry no numeric parameters, so the doc
 # stays the source of prose while this set guards the folder name: a slug that
 # is not here would create a folder the docs never mention.
@@ -475,13 +483,18 @@ def show_formats() -> None:
 
 
 def show_modes() -> None:
-    print(f"{'mode':<8}{'ceiling s':>10}  description")
+    print(f"{'mode':<8}{'ceiling s':>10}  {'aspect':<7}description")
     notes = {
         "short": "one beat, reels/TikTok; many episodes for a long story",
         "long": "several scene arcs per file; one file covers a 10-minute story",
     }
     for name, seconds in MODES.items():
-        print(f"{name:<8}{seconds:>10}  {notes.get(name, '')}")
+        print(
+            f"{name:<8}{seconds:>10}  {MODE_ASPECT.get(name, '?'):<7}"
+            f"{notes.get(name, '')}"
+        )
+    print()
+    print("record mode and aspect in <episode>/meta.json next to the script")
     print()
     print(
         f"input budget: {INPUT_WORD_LIMIT} words, about {INPUT_TOKEN_LIMIT} tokens"

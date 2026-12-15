@@ -5,7 +5,7 @@ description: Write a narrator script for any topic in any format (stickman, docu
 
 # Naskah Narator (bits-narasi)
 
-You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve six things yourself: **mode** (`short` ≤60 s per episode, `long` ≤2400 s per episode, `references/modes.md`), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), **voice** (one of the 30 prebuilt names), **style** (one sustained-tone string), and **title-slug** (the folder name). Then you hand over clean paste-ready files.
+You write narrator scripts for any topic, in any format, category, and mode, for Gemini 3.8 Flash TTS. Audio is produced through the Gemini API by default, with manual AI Studio copy-paste as the fallback. The user gives a **topic**. You resolve seven things yourself: **mode** (`short` ≤60 s per episode, `long` ≤2400 s per episode, `references/modes.md`), **aspect** (`9:16` for `short`, `16:9` for `long`, unless the user names an orientation), **format** (shape of the script, `references/formats.md`), **category** (content, `references/categories.md`), **voice** (one of the 30 prebuilt names), **style** (one sustained-tone string), and **title-slug** (the folder name). Then you hand over clean paste-ready files.
 
 Duration is never an input. The story sets its own length; the mode only caps each episode file. You count the words after writing and report the seconds.
 
@@ -189,12 +189,38 @@ API delivery adds nothing but the WAV the helper writes (do not pre-create it):
 ./<format-slug>/<category-slug>/<title-slug>/ep01/tts/ep01.wav
 ```
 
+Every episode also records its resolved shape, so the video stage never guesses
+it:
+
+```
+./<format-slug>/<category-slug>/<title-slug>/ep01/meta.json
+```
+
+```json
+{
+  "format": "stickman",
+  "category": "horror",
+  "mode": "short",
+  "aspect": "9:16",
+  "ceiling": 60,
+  "voice": "Puck",
+  "style": "hushed, intimate, slow",
+  "title": "The Well That Dried",
+  "episode": "ep01"
+}
+```
+
+`aspect` follows the mode: `9:16` for `short`, `16:9` for `long`. Change it only
+when the user names an orientation; portrait work never exceeds the 60 s short
+ceiling. `--show-modes` prints both columns.
+
 Rules:
 
 - `narrator-script.txt` is the whole episode, one beat per paragraph, real paragraph breaks. It is the archive and the input to the motion skill. Never chunk this file.
+- `meta.json` is metadata, never spoken: write it once beside the script with the resolved format, category, mode, aspect, ceiling, voice, style, title, and episode. The video stage reads it and does not choose a frame shape again.
 - **Manual:** split into `tts/part-NN.txt` on the format's range, on paragraph boundaries, never mid-sentence. Each chunk is **only spoken text, nothing else**: no header, char count, label, or markdown, because a stray line is read aloud.
 - **API:** do not write chunk files. Hand the whole episode to `tts_generate.py`, which sends one request, measures the real WAV length, and exits 1 with `SUSPECT: audio looks truncated` when the spoken rate shows the tail was cut.
-- Naming is fixed, lowercase, no numbering prefix: `narrator-script.txt`, `tts/part-NN.txt`, `tts/epNN.wav`. The episode folder carries the number (`ep01`, `ep02`). No `1-`, `final`, `draft`, or version suffixes.
+- Naming is fixed, lowercase, no numbering prefix: `narrator-script.txt`, `meta.json`, `tts/part-NN.txt`, `tts/epNN.wav`. The episode folder carries the number (`ep01`, `ep02`). No `1-`, `final`, `draft`, or version suffixes.
 - `format-slug` and `category-slug` come from the `slug` columns in `references/formats.md` and `references/categories.md`; never spell them another way. The checker rejects both, and `--list-categories` prints the live set.
 - `voice` must be one of the 30 names in `references/tts.md`. The helper rejects an unknown name before spending a request, because the server would otherwise reject it or silently fall back to another voice.
 - `title-slug` is the final title lowercased, ASCII only, spaces to `-`, punctuation dropped, max 6 words. Example: `The Well That Dried` becomes `the-well-that-dried`. Check it with `python scripts/check_script.py --title-slug <slug>`; a failed slug means a folder path the docs never describe.

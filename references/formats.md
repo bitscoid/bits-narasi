@@ -42,11 +42,11 @@ python scripts/check_script.py --show-formats
 | `monologue` | 2.4 | 20 | 50 | no | 1200-2000, hard 4000 | fits, one beat |
 | `asmr` | 1.2 | 6 | 10 | no | 300-600, hard 1500 | fits, ~72 words |
 | `caption` | 2.5 | 10 | 12 | no | 120-400, hard 600 | fits, best short format |
-
-At the `long` ceiling of 2400 s most formats pass the seconds check easily, but the **5,688-word input budget** caps them first: `audiobook` at 2.4 wps would want 5,760 words, so it is limited to about 2,370 s. `stickman` at 2.1 stops around 5,040 words, inside the budget. The checker enforces both, so write normally and let it tell you when to split.
 | `trailer` | 1.8 | 10 | 14 | yes | 200-500, hard 1000 | fits, ~108 words |
 | `comic` | 2.1 | 12 | 16 | yes | 500-900, hard 2500 | fits, ~126 words |
 | `visual-novel` | 2.2 | 16 | 22 | yes | 800-1500, hard 4000 | tight, prefer `long` |
+
+At the `long` ceiling of 2400 s most formats pass the seconds check easily, but the **5,688-word input budget** caps them first: `audiobook` at 2.4 wps would want 5,760 words, so it is limited to about 2,370 s. `stickman` at 2.1 stops around 5,040 words, inside the budget. The checker enforces both, so write normally and let it tell you when to split.
 
 If you chose the format yourself and the mode is `short`, avoid `documentary` and `audiobook` (too dense for 60 s) and pick a short-friendly one instead. If the user named the format, keep it and say the episode may feel cramped. `long` works with every format.
 

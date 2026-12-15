@@ -43,6 +43,23 @@ Split when the narration would run past 2400 s or past the word budget, not befo
 
 Both modes allow unlimited episodes. A 10-minute story in `short` mode is 10-20 episodes of 30-60 seconds, not one file. A 10-minute story in `long` mode is one episode; a 90-minute story is 3 episodes of 30 minutes.
 
+## Orientation follows the mode
+
+Mode sets the frame shape as well as the ceiling:
+
+| Mode | Aspect | Ceiling | Platform it implies |
+|---|---|---|---|
+| `short` | `9:16` | 60 s | reels, TikTok, Shorts: portrait, one beat |
+| `long` | `16:9` | 2400 s | YouTube and long-form: landscape, several arcs |
+
+Portrait work never exceeds 60 s per episode, so a long story becomes a series of
+portraits, never one portrait file. Change the aspect only when the user names an
+orientation: "landscape 45 detik" is `short` in `16:9`; "vertikal 10 menit" is
+several `short` episodes, not one.
+
+Record it in `<episode>/meta.json` together with format, category, mode, and
+voice. The video stage reads that file and does not pick a frame shape again.
+
 ## Words follow from the ceiling
 
 The script length is capped by the episode ceiling and the format's pace:
